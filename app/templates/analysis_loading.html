@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="text-center">
+        <h3>Analyzing RAPs for {{ farm_name }}</h3>
+        
+        <div class="progress-tracker mt-4">
+            <div class="step-item" id="step1">
+                <div class="step-circle">1</div>
+                <div class="step-text">Filtering Compatible RAPs</div>
+                <div class="step-status">
+                    <div class="spinner-border text-primary spinner-border-sm" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step-item" id="step2">
+                <div class="step-circle">2</div>
+                <div class="step-text">Calculating Environmental Impact</div>
+                <div class="step-status"></div>
+            </div>
+
+            <div class="step-item" id="step3">
+                <div class="step-circle">3</div>
+                <div class="step-text">Predicting Economic Benefits</div>
+                <div class="step-status"></div>
+            </div>
+
+            <div class="step-item" id="step4">
+                <div class="step-circle">4</div>
+                <div class="step-text">Generating Final Recommendations</div>
+                <div class="step-status"></div>
+            </div>
+        </div>
+
+        <div class="progress mt-4">
+            <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                 role="progressbar" 
+                 style="width: 25%" 
+                 id="analysisProgress">25%</div>
+        </div>
+
+        <div id="errorMessage" class="alert alert-danger mt-4" style="display: none;"></div>
+    </div>
+
+    <div id="results" class="mt-4" style="display: none;"></div>
+</div>
+
+<style>
+.progress-tracker {
+    margin: 40px 0;
+}
+
+.step-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 10px;
+    border-radius: 5px;
+}
+
+.step-circle {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: #e9ecef;
+    color: #6c757d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+}
+
+.step-text {
+    flex-grow: 1;
+    color: #6c757d;
+    text-align: left;
+}
+
+.step-status {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.step-complete .step-circle {
+    background-color: #28a745;
+    color: white;
+}
+
+.step-complete .step-text {
+    color: #28a745;
+}
+
+.step-error .step-circle {
+    background-color: #dc3545;
+    color: white;
+}
+
+.step-error .step-text {
+    color: #dc3545;
+}
+</style>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const farmId = {{ farm_id }};
+    startAnalysis(farmId);
+});
+
+function startAnalysis(farmId) {
+    // Update UI to show first step is processing
+    updateStep(1, 'processing');
+    
+    fetch(`/perform_analysis/${farmId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                // Update all steps as complete
+                updateStep(1, 'complete');
+                setTimeout(() => updateStep(2, 'complete'), 500);
+                setTimeout(() => updateStep(3, 'complete'), 1000);
+                setTimeout(() => updateStep(4, 'complete'), 1500);
+                
+                // Update progress bar
+                document.getElementById('analysisProgress').style.width = '100%';
+                document.getElementById('analysisProgress').textContent = '100%';
+
+                // Show results after all steps are marked complete
+                setTimeout(() => displayResults(data.recommendations), 2000);
+            } else {
+                throw new Error(data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            document.getElementById('errorMessage').textContent = error.message;
+            document.getElementById('errorMessage').style.display = 'block';
+            updateStep(1, 'error');
+        });
+}
+
+function updateStep(stepNumber, status) {
+    const step = document.getElementById(`step${stepNumber}`);
+    const statusDiv = step.querySelector('.step-status');
+    
+    if (status === 'processing') {
+        statusDiv.innerHTML = `
+            <div class="spinner-border text-primary spinner-border-sm" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>`;
+    } else if (status === 'complete') {
+        statusDiv.innerHTML = `<i class="fas fa-check text-success"></i>`;
+        step.classList.add('step-complete');
+    } else if (status === 'error') {
+        statusDiv.innerHTML = `<i class="fas fa-times text-danger"></i>`;
+        step.classList.add('step-error');
+    }
+}
+
+function displayResults(recommendations) {
+    const resultsDiv = document.getElementById('results');
+    resultsDiv.innerHTML = `
+        <div class="row">
+            ${recommendations.map((rec, index) => `
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="card-title mb-0">
+                                #${index + 1} - ${rec.name}
+                                <span class="float-end badge bg-light text-dark">
+                                    ${rec.overall_score.toFixed(1)}%
+                                </span>
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">${rec.description}</p>
+                            
+                            <h6>Compatibility Score</h6>
+                            <div class="progress mb-3">
+                                <div class="progress-bar" role="progressbar" 
+                                     style="width: ${rec.compatibility_score}%" 
+                                     aria-valuenow="${rec.compatibility_score}" 
+                                     aria-valuemin="0" 
+                                     aria-valuemax="100">
+                                    ${rec.compatibility_score.toFixed(1)}%
+                                </div>
+                            </div>
+
+                            <h6>Environmental Impact</h6>
+                            <ul class="list-group list-group-flush mb-3">
+                                <li class="list-group-item d-flex justify-content-between">
+                                    Soil Health
+                                    <span class="badge bg-success">
+                                        ${rec.environmental_impact.soil_health_score.toFixed(1)}
+                                    </span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    Carbon Reduction
+                                    <span class="badge bg-success">
+                                        ${rec.environmental_impact.carbon_reduction_tons.toFixed(1)}t
+                                    </span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    Water Saved
+                                    <span class="badge bg-success">
+                                        ${rec.environmental_impact.water_saved_liters.toFixed(1)}L
+                                    </span>
+                                </li>
+                            </ul>
+
+                            <h6>Economic Impact</h6>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between">
+                                    Initial Cost
+                                    <span class="badge bg-warning text-dark">
+                                        ₹${rec.economic_impact.initial_cost.toFixed(2)}
+                                    </span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    ROI
+                                    <span class="badge bg-success">
+                                        ${rec.economic_impact.roi_percentage.toFixed(1)}%
+                                    </span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    Payback Period
+                                    <span class="badge bg-info">
+                                        ${rec.economic_impact.payback_period_months} months
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `).join('')}
+        </div>
+        <div class="text-center mt-4">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+    `;
+    resultsDiv.style.display = 'block';
+}
+</script>
+{% endblock %}

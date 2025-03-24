@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3>Comprehensive RAP Analysis for {{ farm.farm_name }}</h3>
+
+    <div class="progress mb-4">
+        <div class="progress-bar progress-bar-striped progress-bar-animated" 
+             role="progressbar" 
+             style="width: 100%" 
+             aria-valuenow="100" 
+             aria-valuemin="0" 
+             aria-valuemax="100">
+            Analysis Complete
+        </div>
+    </div>
+
+    <div class="row">
+        {% for rec in recommendations %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        #{{ loop.index }} - {{ rec.name }}
+                        <span class="float-end badge bg-light text-dark">
+                            {{ "%.1f"|format(rec.overall_score) }}%
+                        </span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">{{ rec.description }}</p>
+
+                    <h6>Compatibility Score</h6>
+                    <div class="progress mb-3">
+                        <div class="progress-bar" 
+                             role="progressbar" 
+                             style="width: {{ rec.compatibility_score }}%" 
+                             aria-valuenow="{{ rec.compatibility_score }}" 
+                             aria-valuemin="0" 
+                             aria-valuemax="100">
+                            {{ "%.1f"|format(rec.compatibility_score) }}%
+                        </div>
+                    </div>
+
+                    <h6>Environmental Impact</h6>
+                    <ul class="list-group list-group-flush mb-3">
+                        <li class="list-group-item d-flex justify-content-between">
+                            Soil Health
+                            <span class="badge bg-success">
+                                {{ "%.1f"|format(rec.environmental_impact.soil_health_score) }}
+                            </span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            Carbon Reduction
+                            <span class="badge bg-success">
+                                {{ rec.environmental_impact.carbon_reduction_tons }}t
+                            </span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            Water Saved
+                            <span class="badge bg-success">
+                                {{ rec.environmental_impact.water_saved_liters }}L
+                            </span>
+                        </li>
+                    </ul>
+
+                    <h6>Economic Impact</h6>
+                    <ul class="list-group list-group-flush mb-3">
+                        <li class="list-group-item d-flex justify-content-between">
+                            Initial Cost
+                            <span class="badge bg-warning text-dark">
+                                ₹{{ rec.economic_impact.initial_cost }}
+                            </span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            ROI
+                            <span class="badge bg-success">
+                                {{ rec.economic_impact.roi_percentage }}%
+                            </span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            Payback Period
+                            <span class="badge bg-info">
+                                {{ rec.economic_impact.payback_period_months }} months
+                            </span>
+                        </li>
+                    </ul>
+
+                    <h6>Key Recommendations</h6>
+                    <ul class="list-group list-group-flush">
+                        {% for recommendation in rec.recommendations[:3] %}
+                        <li class="list-group-item">{{ recommendation }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="mt-4">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

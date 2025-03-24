@@ -1,10 +1,11 @@
-from flask import Flask, request, jsonify, session, render_template, redirect, url_for, flash
+from flask import Flask, request, jsonify, session, render_template, redirect, url_for, flash, jsonify
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 import sqlite3
-from database import get_db_connection, init_db, get_farm_data
+from database import get_db_connection, init_db, get_farm_data, save_rap_analysis
 from models.rap_filter import RAPFilterModel
 from models.impact_predictor import ImpactPredictor
+import json
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = '20051947'
@@ -263,6 +264,95 @@ def analyze_impact(farm_id, rap_id):
         print(f"Error in impact analysis: {str(e)}")
         flash('Error analyzing impact', 'error')
         return redirect(url_for('dashboard'))
+
+@app.route('/start_analysis/<int:farm_id>', methods=['GET'])
+@login_required
+def start_analysis(farm_id):
+    try:
+        # Verify farm ownership
+        farm = get_farm_data(farm_id)
+        if not farm or farm['user_id'] != current_user.id:
+            flash('Farm not found or access denied', 'error')
+            return redirect(url_for('dashboard'))
+            
+        return render_template('analysis_loading.html', 
+                             farm_id=farm_id,
+                             farm_name=farm['farm_name'])
+    except Exception as e:
+        flash(f'Error starting analysis: {str(e)}', 'error')
+        return redirect(url_for('dashboard'))
+
+@app.route('/perform_analysis/<int:farm_id>', methods=['GET'])  # Changed to GET
+@login_required
+def perform_analysis(farm_id):
+    try:
+        # Verify farm ownership
+        farm = get_farm_data(farm_id)
+        if not farm or farm['user_id'] != current_user.id:
+            return jsonify({'status': 'error', 'message': 'Farm not found or access denied'})
+
+        # Initialize models
+        rap_filter = RAPFilterModel()
+        impact_predictor = ImpactPredictor()
+
+        # 1. Get filtered RAPs
+        filtered_raps = rap_filter.analyze_farm(farm_id)
+        if not filtered_raps:
+            return jsonify({'status': 'error', 'message': 'No suitable RAPs found'})
+
+        # 2. Calculate impacts for each filtered RAP
+        comprehensive_results = []
+        
+        for rap in filtered_raps:
+            # Get environmental and economic impacts
+            env_impact = impact_predictor.predict_environmental_impact(farm_id, rap['rap_id'])
+            eco_impact = impact_predictor.predict_economic_impact(farm_id, rap['rap_id'])
+
+            # Calculate overall scores
+            environmental_score = (
+                env_impact['soil_health_score'] * 0.3 +
+                env_impact['carbon_reduction_tons'] * 0.2 +
+                env_impact['water_saved_liters'] * 0.2 +
+                env_impact['biodiversity_impact'] * 0.15 +
+                env_impact['erosion_prevention'] * 0.15
+            ) if env_impact else 0
+
+            economic_score = (
+                eco_impact['roi_percentage'] * 0.4 +
+                eco_impact['expected_yield_increase'] * 0.3 +
+                (1 / eco_impact['payback_period_months']) * 100 * 0.3
+            ) if eco_impact else 0
+
+            # Combine all scores
+            overall_score = (
+                rap['compatibility_score'] * 0.4 +
+                environmental_score * 0.3 +
+                economic_score * 0.3
+            )
+
+            comprehensive_results.append({
+                'rap_id': rap['rap_id'],
+                'name': rap['name'],
+                'description': rap['description'],
+                'compatibility_score': float(rap['compatibility_score']),
+                'environmental_impact': env_impact,
+                'economic_impact': eco_impact,
+                'overall_score': float(overall_score),
+                'recommendations': rap.get('recommendations', [])
+            })
+
+        # Sort by overall score and get top 3
+        comprehensive_results.sort(key=lambda x: x['overall_score'], reverse=True)
+        top_recommendations = comprehensive_results[:3]
+
+        return jsonify({
+            'status': 'success',
+            'recommendations': top_recommendations
+        })
+
+    except Exception as e:
+        print(f"Error in comprehensive analysis: {str(e)}")
+        return jsonify({'status': 'error', 'message': str(e)})
 
 if __name__ == '__main__':
     init_db()
