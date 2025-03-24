@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2>Your Farms</h2>
+    </div>
+    <div class="col text-end">
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addFarmModal">
+            Add New Farm
+        </button>
+    </div>
+</div>
+
+{% if farm_data %}
+    <div class="row">
+        {% for data in farm_data %}
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">{{ data.farm.farm_name }}</h5>
+                </div>
+                <div class="card-body">
+                    <h6>Farm Details:</h6>
+                    <p>
+                        Area: {{ data.farm.total_area }} sq meters<br>
+                        Soil Type: {{ data.farm.soil_type }}<br>
+                        {% if data.farm.last_harvest_crop %}
+                            Last Crop: {{ data.farm.last_harvest_crop }}<br>
+                        {% endif %}
+                        {% if data.farm.last_harvest_date %}
+                            Last Harvest: {{ data.farm.last_harvest_date }}<br>
+                        {% endif %}
+                    </p>
+                    
+                    {% if data.sensor_data %}
+                    <h6>Latest Sensor Readings:</h6>
+                    <p>
+                        Temperature: {{ data.sensor_data.temperature }}°C<br>
+                        Humidity: {{ data.sensor_data.humidity }}%<br>
+                        NPK Values: {{ data.sensor_data.nitrogen }}-{{ data.sensor_data.phosphorus }}-{{ data.sensor_data.potassium }}
+                    </p>
+                    {% else %}
+                    <p class="text-muted">No sensor data available</p>
+                    {% endif %}
+
+                    <!-- Add the Analyze RAPs button here -->
+                    <div class="mt-3">
+                        <a href="{{ url_for('analyze_raps', farm_id=data.farm.farm_id) }}" 
+                           class="btn btn-primary btn-sm">
+                            Analyze RAPs
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        You haven't added any farms yet. Click the "Add New Farm" button to get started.
+    </div>
+{% endif %}
+
+<!-- Add Farm Modal -->
+<div class="modal fade" id="addFarmModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add New Farm</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{{ url_for('add_farm') }}" method="POST">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="farm_name" class="form-label">Farm Name</label>
+                        <input type="text" class="form-control" id="farm_name" name="farm_name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="width" class="form-label">Width (meters)</label>
+                        <input type="number" class="form-control" id="width" name="width" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="length" class="form-label">Length (meters)</label>
+                        <input type="number" class="form-control" id="length" name="length" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="soil_type" class="form-label">Soil Type</label>
+                        <select class="form-select" id="soil_type" name="soil_type" required>
+                            <option value="">Select soil type</option>
+                            <option value="clay">Clay</option>
+                            <option value="sandy">Sandy</option>
+                            <option value="loamy">Loamy</option>
+                            <option value="silt">Silt</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="last_harvest_crop" class="form-label">Last Harvested Crop</label>
+                        <input type="text" class="form-control" id="last_harvest_crop" name="last_harvest_crop">
+                    </div>
+                    <div class="mb-3">
+                        <label for="last_harvest_date" class="form-label">Last Harvest Date</label>
+                        <input type="date" class="form-control" id="last_harvest_date" name="last_harvest_date">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Add Farm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

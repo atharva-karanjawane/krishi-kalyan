@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3>RAP Analysis Results for {{ farm_name }}</h3>
+    
+    {% if results %}
+        <div class="row">
+            {% for result in results %}
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ result.name }}</h5>
+                            <h6 class="card-subtitle mb-2 text-muted">
+                                Compatibility Score: {{ result.compatibility_score }}%
+                            </h6>
+                            <p class="card-text">{{ result.description }}</p>
+                            
+                            <h6>Recommendations:</h6>
+                            <ul class="list-group list-group-flush">
+                                {% for rec in result.recommendations %}
+                                    <li class="list-group-item">{{ rec }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <div class="mt-4">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+    {% else %}
+        <div class="alert alert-warning">
+            No analysis results available.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
