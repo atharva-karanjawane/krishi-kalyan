@@ -22,6 +22,11 @@
                                     <li class="list-group-item">{{ rec }}</li>
                                 {% endfor %}
                             </ul>
+                            <!-- In rap_analysis.html, add this button for each RAP -->
+                            <a href="{{ url_for('analyze_impact', farm_id=farm_id, rap_id=result.rap_id) }}" 
+                            class="btn btn-info btn-sm">
+                            Analyze Impact
+                            </a>
                         </div>
                     </div>
                 </div>

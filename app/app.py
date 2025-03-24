@@ -4,6 +4,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 import sqlite3
 from database import get_db_connection, init_db, get_farm_data
 from models.rap_filter import RAPFilterModel
+from models.impact_predictor import ImpactPredictor
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = '20051947'
@@ -220,6 +221,47 @@ def analyze_raps(farm_id):
     except Exception as e:
         print(f"Error in analyze_raps route: {str(e)}")
         flash(f'Error analyzing RAPs: {str(e)}', 'error')
+        return redirect(url_for('dashboard'))
+    
+@app.route('/analyze_impact/<int:farm_id>/<int:rap_id>', methods=['GET'])
+@login_required
+def analyze_impact(farm_id, rap_id):
+    try:
+        # Verify farm ownership
+        farm = get_farm_data(farm_id)
+        if not farm or farm['user_id'] != current_user.id:
+            flash('Farm not found or access denied', 'error')
+            return redirect(url_for('dashboard'))
+
+        # Initialize predictor
+        predictor = ImpactPredictor()
+
+        # Get predictions
+        env_impact = predictor.predict_environmental_impact(farm_id, rap_id)
+        eco_impact = predictor.predict_economic_impact(farm_id, rap_id)
+
+        if env_impact is None or eco_impact is None:
+            flash('Error generating impact predictions', 'error')
+            return redirect(url_for('dashboard'))
+
+        # Get RAP details
+        with get_db_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute('SELECT * FROM rap_catalog WHERE rap_id = ?', (rap_id,))
+            rap_data = dict(cursor.fetchone())
+
+        return render_template(
+            'impact_analysis.html',
+            farm=farm,
+            farm_id=farm_id,
+            rap=rap_data,
+            environmental_impact=env_impact,
+            economic_impact=eco_impact
+        )
+
+    except Exception as e:
+        print(f"Error in impact analysis: {str(e)}")
+        flash('Error analyzing impact', 'error')
         return redirect(url_for('dashboard'))
 
 if __name__ == '__main__':

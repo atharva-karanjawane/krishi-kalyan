@@ -122,6 +122,40 @@ def init_db():
         )
         ''')
 
+        # Environmental Impact table
+        cursor.execute('''
+        CREATE TABLE IF NOT EXISTS environmental_impact (
+            impact_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            rap_id INTEGER NOT NULL,
+            analysis_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            soil_health_score FLOAT,
+            carbon_reduction_tons FLOAT,
+            water_saved_liters FLOAT,
+            biodiversity_impact_score FLOAT,
+            soil_erosion_prevention_score FLOAT,
+            farm_id INTEGER,
+            FOREIGN KEY (rap_id) REFERENCES rap_catalog (rap_id),
+            FOREIGN KEY (farm_id) REFERENCES farm_details (farm_id)
+        )
+        ''')
+        
+        # Economic Impact table
+        cursor.execute('''
+        CREATE TABLE IF NOT EXISTS economic_impact (
+            impact_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            rap_id INTEGER NOT NULL,
+            analysis_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            initial_cost FLOAT,
+            subsidy_amount FLOAT,
+            expected_yield_increase FLOAT,
+            roi_percentage FLOAT,
+            payback_period_months INTEGER,
+            projected_profit FLOAT,
+            farm_id INTEGER,
+            FOREIGN KEY (rap_id) REFERENCES rap_catalog (rap_id),
+            FOREIGN KEY (farm_id) REFERENCES farm_details (farm_id)
+        )
+        ''')
         # Other tables remain the same...
 
 def get_farm_data(farm_id):

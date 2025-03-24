@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3>Impact Analysis for {{ rap.name }}</h3>
+    <h4 class="text-muted">{{ farm.farm_name }}</h4>
+
+    <div class="row mt-4">
+        <!-- Environmental Impact Card -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">Environmental Impact</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Soil Health Score
+                            <span class="badge bg-primary rounded-pill">
+                                {{ environmental_impact.soil_health_score }}
+                            </span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Carbon Reduction
+                            <span class="badge bg-primary rounded-pill">
+                                {{ environmental_impact.carbon_reduction_tons }} tons
+                            </span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Water Saved
+                            <span class="badge bg-primary rounded-pill">
+                                {{ environmental_impact.water_saved_liters }} L
+                            </span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Biodiversity Impact
+                            <span class="badge bg-primary rounded-pill">
+                                {{ environmental_impact.biodiversity_impact }}
+                            </span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Erosion Prevention
+                            <span class="badge bg-primary rounded-pill">
+                                {{ environmental_impact.erosion_prevention }}
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Economic Impact Card -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">Economic Impact</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Initial Cost
+                            <span class="badge bg-primary rounded-pill">
+                                ₹{{ economic_impact.initial_cost }}
+                            </span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Subsidy Amount
+                            <span class="badge bg-success rounded-pill">
+                                ₹{{ economic_impact.subsidy_amount }}
+                            </span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Expected Yield Increase
+                            <span class="badge bg-primary rounded-pill">
+                                {{ economic_impact.expected_yield_increase }}%
+                            </span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            ROI
+                            <span class="badge bg-primary rounded-pill">
+                                {{ economic_impact.roi_percentage }}%
+                            </span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Payback Period
+                            <span class="badge bg-primary rounded-pill">
+                                {{ economic_impact.payback_period_months }} months
+                            </span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Projected Profit
+                            <span class="badge bg-success rounded-pill">
+                                ₹{{ economic_impact.projected_profit }}
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a href="{{ url_for('analyze_raps', farm_id=farm_id) }}" class="btn btn-secondary">
+            Back to RAP Analysis
+        </a>
+    </div>
+{% endblock %}
