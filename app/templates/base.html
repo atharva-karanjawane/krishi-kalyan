@@ -17,64 +17,150 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
     />
 
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
     <!-- Custom CSS -->
     <style>
+      :root {
+        --primary-green: #28a745;
+        --secondary-green: #5cb85c;
+        --light-green: #e8f5e9;
+        --dark-green: #218838;
+        --background-color: #f8f9fa;
+        --card-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.05);
+      }
+
+      body {
+        background-color: var(--background-color);
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+
       .navbar {
-        margin-bottom: 20px;
+        background-color: var(--primary-green) !important;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        padding: 0.75rem 0;
+        margin-bottom: 2rem;
+      }
+
+      .navbar-brand {
+        font-weight: 600;
+        font-size: 1.25rem;
+        letter-spacing: 0.5px;
+      }
+
+      .nav-link {
+        font-weight: 500;
+        padding: 0.5rem 1rem !important;
+        border-radius: 20px;
+        transition: all 0.2s ease;
+      }
+
+      .nav-link:hover {
+        background-color: rgba(255, 255, 255, 0.15);
       }
 
       .flash-messages {
-        margin-top: 20px;
-      }
-
-      .card {
-        margin-bottom: 20px;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-      }
-
-      .card-header {
-        background-color: #f8f9fa;
-        border-bottom: 1px solid rgba(0, 0, 0, 0.125);
-      }
-
-      .btn-primary {
-        background-color: #0d6efd;
-        border-color: #0d6efd;
-      }
-
-      .btn-primary:hover {
-        background-color: #0b5ed7;
-        border-color: #0a58ca;
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
       }
 
       .alert {
-        margin-bottom: 1rem;
+        border-radius: 8px;
+        box-shadow: var(--card-shadow);
+        border: none;
+      }
+
+      .content-wrapper {
+        padding: 1.5rem 0;
+      }
+
+      .card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: var(--card-shadow);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+      }
+
+      .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.1);
+      }
+
+      .card-header {
+        background-color: var(--primary-green);
+        color: white;
+        font-weight: 600;
+        padding: 1rem 1.5rem;
+        border-bottom: none;
+      }
+
+      .btn-primary {
+        background-color: var(--primary-green);
+        border-color: var(--primary-green);
+        font-weight: 500;
+        padding: 0.5rem 1.25rem;
+        border-radius: 20px;
+        transition: all 0.2s ease;
+      }
+
+      .btn-primary:hover {
+        background-color: var(--dark-green);
+        border-color: var(--dark-green);
+        transform: translateY(-1px);
+      }
+
+      .btn-outline-primary {
+        color: var(--primary-green);
+        border-color: var(--primary-green);
+      }
+
+      .btn-outline-primary:hover {
+        background-color: var(--primary-green);
+        border-color: var(--primary-green);
       }
 
       /* Form styling */
-      .form-control:focus {
-        border-color: #0d6efd;
-        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+      .form-control,
+      .form-select {
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        border: 1px solid #dee2e6;
+        transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
       }
 
-      /* Custom spacing */
-      .content-wrapper {
-        padding: 20px 0;
+      .form-control:focus,
+      .form-select:focus {
+        border-color: var(--primary-green);
+        box-shadow: 0 0 0 0.25rem rgba(40, 167, 69, 0.25);
       }
 
       /* Progress bar customization */
       .progress {
-        height: 20px;
-        margin: 10px 0;
+        height: 12px;
+        border-radius: 6px;
+        background-color: #e9ecef;
       }
 
       .progress-bar {
-        transition: width 0.3s ease;
+        background-color: var(--primary-green);
+        transition: width 0.6s ease;
       }
 
       /* Badge customization */
       .badge {
         padding: 0.5em 0.8em;
+        font-weight: 500;
+        border-radius: 10px;
+      }
+
+      .badge-primary {
+        background-color: var(--primary-green);
       }
 
       /* List group customization */
@@ -82,16 +168,53 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
+        border-radius: 8px !important;
+        margin-bottom: 0.5rem;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        transition: all 0.2s ease;
       }
 
-      /* Custom colors */
-      :root {
-        --primary-color: #0d6efd;
-        --secondary-color: #6c757d;
-        --success-color: #198754;
-        --info-color: #0dcaf0;
-        --warning-color: #ffc107;
-        --danger-color: #dc3545;
+      .list-group-item:hover {
+        background-color: var(--light-green);
+      }
+
+      /* Animation for alerts */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .alert {
+        animation: fadeIn 0.3s ease;
+      }
+
+      /* Custom utilities */
+      .rounded-lg {
+        border-radius: 12px;
+      }
+
+      .shadow-sm {
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075) !important;
+      }
+
+      .bg-light-success {
+        background-color: var(--light-green);
+      }
+
+      /* Responsive adjustments */
+      @media (max-width: 768px) {
+        .navbar-brand {
+          font-size: 1.1rem;
+        }
+        .content-wrapper {
+          padding: 1rem 0;
+        }
       }
     </style>
 
@@ -99,11 +222,15 @@
   </head>
   <body>
     <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <nav class="navbar navbar-expand-lg navbar-dark">
       <div class="container">
-        <a class="navbar-brand" href="{{ url_for('index') }}"
-          >RAP Analysis System</a
+        <a
+          class="navbar-brand d-flex align-items-center"
+          href="{{ url_for('index') }}"
         >
+          <i class="fas fa-leaf me-2"></i>
+          RAP Analysis System
+        </a>
         <button
           class="navbar-toggler"
           type="button"
@@ -116,19 +243,25 @@
           <ul class="navbar-nav ms-auto">
             {% if current_user.is_authenticated %}
             <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('dashboard') }}"
-                >Dashboard</a
-              >
+              <a class="nav-link" href="{{ url_for('dashboard') }}">
+                <i class="fas fa-tachometer-alt me-1"></i> Dashboard
+              </a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+              <a class="nav-link" href="{{ url_for('logout') }}">
+                <i class="fas fa-sign-out-alt me-1"></i> Logout
+              </a>
             </li>
             {% else %}
             <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('login') }}">Login</a>
+              <a class="nav-link" href="{{ url_for('login') }}">
+                <i class="fas fa-sign-in-alt me-1"></i> Login
+              </a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('register') }}">Register</a>
+              <a class="nav-link" href="{{ url_for('register') }}">
+                <i class="fas fa-user-plus me-1"></i> Register
+              </a>
             </li>
             {% endif %}
           </ul>
@@ -141,7 +274,17 @@
       {% with messages = get_flashed_messages(with_categories=true) %} {% if
       messages %} {% for category, message in messages %}
       <div class="alert alert-{{ category }} alert-dismissible fade show">
-        {{ message }}
+        <div class="d-flex align-items-center">
+          {% if category == 'success' %}
+          <i class="fas fa-check-circle me-2"></i>
+          {% elif category == 'danger' %}
+          <i class="fas fa-exclamation-circle me-2"></i>
+          {% elif category == 'warning' %}
+          <i class="fas fa-exclamation-triangle me-2"></i>
+          {% else %}
+          <i class="fas fa-info-circle me-2"></i>
+          {% endif %} {{ message }}
+        </div>
         <button
           type="button"
           class="btn-close"
