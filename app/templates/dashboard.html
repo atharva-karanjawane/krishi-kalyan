@@ -1,8 +1,9 @@
-{% extends "base.html" %} {% block title %}Dashboard{% endblock %} {% block
-content %}
+{% extends "base.html" %} {% block title %}Dashboard - Krishi Kalyan{% endblock
+%} {% block content %}
 <div class="container-fluid py-4">
+  <!-- Welcome Section -->
   <div class="d-flex justify-content-between align-items-center mb-5">
-    <h1 class="fw-bold text-success">Your Farms</h1>
+    <h1 class="fw-bold text-success">Welcome, {{ user.name }}</h1>
     <button
       type="button"
       class="btn btn-success rounded-pill px-4 py-2 d-flex align-items-center"
@@ -13,6 +14,45 @@ content %}
     </button>
   </div>
 
+  <!-- Weather Report Card -->
+  <div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+      <h5 class="mb-0"><i class="fas fa-cloud-sun me-2"></i> Weather Report</h5>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-4">
+          <div class="d-flex align-items-center">
+            <i class="fas fa-temperature-high fa-2x text-primary me-3"></i>
+            <div>
+              <small class="text-muted">Temperature</small>
+              <h4 class="mb-0">28°C</h4>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="d-flex align-items-center">
+            <i class="fas fa-tint fa-2x text-info me-3"></i>
+            <div>
+              <small class="text-muted">Humidity</small>
+              <h4 class="mb-0">65%</h4>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="d-flex align-items-center">
+            <i class="fas fa-wind fa-2x text-secondary me-3"></i>
+            <div>
+              <small class="text-muted">Wind Speed</small>
+              <h4 class="mb-0">12 km/h</h4>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Farm Data -->
   {% if farm_data %}
   <div class="row g-4">
     {% for data in farm_data %}
@@ -26,6 +66,32 @@ content %}
             <span class="badge bg-white text-success"
               >{{ data.farm.soil_type|capitalize }}</span
             >
+            <div class="dropdown">
+              <button
+                class="btn p-0 text-white"
+                type="button"
+                id="farmDropdown{{ data.farm.farm_id }}"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                <i class="fas fa-ellipsis-v"></i>
+              </button>
+              <ul
+                class="dropdown-menu dropdown-menu-end"
+                aria-labelledby="farmDropdown{{ data.farm.farm_id }}"
+              >
+                <li>
+                  <a class="dropdown-item" href="#"
+                    ><i class="fas fa-tint me-2"></i> Water Budget</a
+                  >
+                </li>
+                <li>
+                  <a class="dropdown-item" href="#"
+                    ><i class="fas fa-rupee-sign me-2"></i> Financial Budget</a
+                  >
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
         <div class="card-body p-4">
@@ -73,11 +139,11 @@ content %}
                 </div>
                 <div class="bg-light-success p-2 rounded-3">
                   <small class="text-muted d-block">NPK</small>
-                  <span class="fw-bold"
-                    >{{ data.sensor_data.nitrogen }}-{{
+                  <span class="fw-bold">
+                    {{ data.sensor_data.nitrogen }}-{{
                     data.sensor_data.phosphorus }}-{{ data.sensor_data.potassium
-                    }}</span
-                  >
+                    }}
+                  </span>
                 </div>
               </div>
               {% else %}

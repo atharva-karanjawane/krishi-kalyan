@@ -103,6 +103,10 @@ def dashboard():
     try:
         with get_db_connection() as conn:
             cursor = conn.cursor()
+            cursor.execute('SELECT * FROM users WHERE user_id = ?', (current_user.id,))
+            user_data = cursor.fetchone()
+            
+            # Get farm data
             cursor.execute('SELECT * FROM farm_details WHERE user_id = ?', (current_user.id,))
             farms = cursor.fetchall()
 
@@ -115,12 +119,31 @@ def dashboard():
                     LIMIT 1
                 ''', (farm['farm_id'],))
                 sensor_data = cursor.fetchone()
+                
+                # Get last updated date
+                cursor.execute('''
+                    SELECT MAX(timestamp) as last_updated 
+                    FROM farm_sensor_data 
+                    WHERE farm_id = ?
+                ''', (farm['farm_id'],))
+                last_updated = cursor.fetchone()['last_updated']
+                
                 farm_data.append({
                     'farm': dict(farm),
-                    'sensor_data': dict(sensor_data) if sensor_data else None
+                    'sensor_data': dict(sensor_data) if sensor_data else None,
+                    'last_updated': last_updated
                 })
 
-            return render_template('dashboard.html', farm_data=farm_data)
+            return render_template(
+                'dashboard.html',
+                user={
+                    'name': user_data['username'],
+                    'email': user_data['email']
+                },
+                farm_data=farm_data,
+                # current_date=datetime.now().strftime('%Y-%m-%d')
+            )
+            
     except Exception as e:
         flash(f'Error loading dashboard: {str(e)}', 'error')
         return redirect(url_for('index'))
