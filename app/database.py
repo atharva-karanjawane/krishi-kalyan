@@ -156,7 +156,21 @@ def init_db():
             FOREIGN KEY (farm_id) REFERENCES farm_details (farm_id)
         )
         ''')
-        # Other tables remain the same...
+
+        cursor.execute("""
+        CREATE TABLE IF NOT EXISTS SensorReadings (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+            moisture REAL,
+            conductivity REAL,
+            nitrogen REAL,
+            phosphorus REAL,
+            potassium REAL
+        )
+        """)
+        # conn.commit()
+        # conn.close()
+        # print("Database setup complete")
 
 def get_farm_data(farm_id):
     try:

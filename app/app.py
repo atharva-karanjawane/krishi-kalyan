@@ -2,7 +2,6 @@ from flask import Flask, request, jsonify, session, render_template, redirect, u
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 import sqlite3
-from database import get_db_connection, init_db, get_farm_data, save_rap_analysis
 from models.rap_filter import RAPFilterModel
 from models.impact_predictor import ImpactPredictor
 import json
