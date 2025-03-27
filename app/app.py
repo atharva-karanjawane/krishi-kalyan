@@ -39,9 +39,7 @@ def load_user(user_id):
 
 @app.route('/')
 def index():
-    if current_user.is_authenticated:
-        return redirect(url_for('dashboard'))
-    return render_template('login.html')
+    return render_template('index.html')
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():
@@ -187,7 +185,7 @@ def policy():
 @login_required
 def logout():
     logout_user()
-    return redirect(url_for('login'))
+    return redirect(url_for('index'))
 
 @app.route('/farm/add', methods=['POST'])
 @login_required
@@ -496,6 +494,243 @@ def view_data():
     except Exception as e:
         return f"Error retrieving data: {e}"
     
+
+@app.route('/water_budget/<int:farm_id>', methods=['GET', 'POST'])
+@login_required
+def water_budget(farm_id):
+    try:
+        # Verify farm ownership
+        with get_db_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute('''
+                SELECT * FROM farm_details
+                WHERE farm_id = ? AND user_id = ?
+            ''', (farm_id, current_user.id))
+            farm = cursor.fetchone()
+
+            if not farm:
+                flash('Farm not found or access denied', 'error')
+                return redirect(url_for('dashboard'))
+
+        if request.method == 'POST':
+            # Get user inputs
+            water_data = {
+                'annual_rainfall': float(request.form.get('annual_rainfall', 0)),
+                'runoff_percentage': float(request.form.get('runoff_percentage', 0)),
+                'current_groundwater': float(request.form.get('current_groundwater', 0)),
+                'max_groundwater': float(request.form.get('max_groundwater', 0)),
+                'soil_moisture': float(request.form.get('soil_moisture', 0))
+            }
+
+            analyzer = WaterBudgetAnalyzer()
+            results = analyzer.analyze_water_budget(farm, water_data)
+
+            return render_template(
+                'water_budget_results.html',
+                results=results,
+                farm=farm
+            )
+
+        # GET request - show the form
+        return render_template(
+            'water_budget_form.html',
+            farm=farm
+        )
+
+    except Exception as e:
+        flash(f'Error: {str(e)}', 'error')
+        return redirect(url_for('dashboard'))
+
+class WaterBudgetAnalyzer:
+    def __init__(self):
+        # Crop water requirements in mm per growing season
+        self.crop_water_requirements = {
+            'rice': 1200,
+            'wheat': 450,
+            'maize': 500,
+            'cotton': 700,
+            'sugarcane': 1500,
+            'pulses': 350,
+            'vegetables': 400,
+            'oilseeds': 400
+        }
+
+        # Drought resistance scores (1-10)
+        self.drought_resistance = {
+            'rice': 3,
+            'wheat': 5,
+            'maize': 6,
+            'cotton': 7,
+            'sugarcane': 4,
+            'pulses': 8,
+            'vegetables': 5,
+            'oilseeds': 7
+        }
+
+    def analyze_water_budget(self, farm, water_data):
+        """Analyze water budget and recommend crops"""
+        try:
+            # Calculate area in hectares
+            area_hectares = farm['total_area'] / 10000
+
+            # Calculate water budget components
+            total_rainfall = water_data['annual_rainfall'] * area_hectares * 10  # Convert mm to m³
+            runoff = total_rainfall * (water_data['runoff_percentage'] / 100)
+            effective_rainfall = total_rainfall - runoff
+
+            available_groundwater = water_data['current_groundwater'] * 1000  # Convert to m³
+            max_groundwater = water_data['max_groundwater'] * 1000
+            soil_moisture = water_data['soil_moisture'] * area_hectares * 10
+
+            total_water = effective_rainfall + available_groundwater + soil_moisture
+
+            # Calculate water budget score
+            water_score = self._calculate_water_score(
+                total_water,
+                max_groundwater,
+                water_data['runoff_percentage'],
+                available_groundwater
+            )
+
+            # Get crop recommendations
+            recommendations = self._get_crop_recommendations(
+                total_water,
+                area_hectares,
+                farm['soil_type']
+            )
+
+            # Generate insights
+            insights = self._generate_insights(
+                water_score,
+                water_data,
+                recommendations
+            )
+
+            print(insights)
+            return {
+                'water_budget': {
+                    'total_water_available': round(total_water, 2),
+                    'effective_rainfall': round(effective_rainfall, 2),
+                    'available_groundwater': round(available_groundwater, 2),
+                    'soil_moisture': round(soil_moisture, 2),
+                    'runoff': round(runoff, 2)
+                },
+                'water_score': water_score,
+                'recommendations': recommendations,
+                'insights': insights
+            }
+
+        except Exception as e:
+            print(f"Error in water budget analysis: {e}")
+            return None
+
+    def _calculate_water_score(self, total_water, max_groundwater, runoff_percentage, available_groundwater):
+        """Calculate water budget score out of 100"""
+        # Water availability score (0-40)
+        water_availability = min(40, (total_water / max_groundwater) * 40)
+
+        # Runoff score (0-30) - Lower runoff is better
+        runoff_score = max(0, 30 - (runoff_percentage / 100) * 30)
+
+        # Groundwater sustainability score (0-30)
+        groundwater_score = min(30, (available_groundwater / max_groundwater) * 30)
+
+        return round(water_availability + runoff_score + groundwater_score, 2)
+
+    def _get_crop_recommendations(self, total_water, area_hectares, soil_type):
+        """Get crop recommendations based on water availability"""
+        recommendations = []
+
+        for crop, requirement in self.crop_water_requirements.items():
+            water_needed = requirement * area_hectares
+            if water_needed <= total_water:
+                suitability_score = self._calculate_crop_suitability(
+                    crop,
+                    water_needed,
+                    total_water,
+                    soil_type
+                )
+
+                recommendations.append({
+                    'crop': crop,
+                    'water_requirement': round(water_needed, 2),
+                    'suitability_score': suitability_score,
+                    'drought_resistance': self.drought_resistance[crop]
+                })
+
+        # Sort by suitability score
+        recommendations.sort(key=lambda x: x['suitability_score'], reverse=True)
+        return recommendations[:3]  # Return top 3 recommendations
+
+    def _calculate_crop_suitability(self, crop, water_needed, water_available, soil_type):
+        """Calculate crop suitability score (0-100)"""
+        # Water availability score (0-50)
+        water_score = min(50, (water_available / water_needed) * 40)
+
+        # Drought resistance score (0-30)
+        drought_score = (self.drought_resistance[crop] / 10) * 30
+
+        # Soil suitability score (0-20)
+        soil_scores = {
+            'rice': {'clay': 20, 'loamy': 15, 'sandy': 5, 'silt': 10},
+            'wheat': {'clay': 15, 'loamy': 20, 'sandy': 10, 'silt': 15},
+            'maize': {'clay': 10, 'loamy': 20, 'sandy': 15, 'silt': 15},
+            'cotton': {'clay': 15, 'loamy': 20, 'sandy': 10, 'silt': 15},
+            'sugarcane': {'clay': 15, 'loamy': 20, 'sandy': 5, 'silt': 15},
+            'pulses': {'clay': 10, 'loamy': 20, 'sandy': 15, 'silt': 15},
+            'vegetables': {'clay': 10, 'loamy': 20, 'sandy': 15, 'silt': 15},
+            'oilseeds': {'clay': 15, 'loamy': 20, 'sandy': 10, 'silt': 15}
+        }
+
+        soil_score = soil_scores[crop].get(soil_type.lower(), 10)
+
+        return round(water_score + drought_score + soil_score, 2)
+
+    def _generate_insights(self, water_score, water_data, recommendations):
+        """Generate insights based on analysis"""
+        insights = []
+
+        # Water availability insights
+        if water_score >= 80:
+            insights.append({
+                'type': 'success',
+                'message': 'Excellent water availability for sustainable farming'
+            })
+        elif water_score >= 60:
+            insights.append({
+                'type': 'info',
+                'message': 'Good water availability, but consider water conservation measures'
+            })
+        else:
+            insights.append({
+                'type': 'warning',
+                'message': 'Limited water availability. Consider drought-resistant crops'
+            })
+
+        # Runoff insights
+        if water_data['runoff_percentage'] > 30:
+            insights.append({
+                'type': 'warning',
+                'message': 'High runoff detected. Consider implementing water harvesting structures'
+            })
+
+        # Groundwater insights
+        if water_data['current_groundwater'] < water_data['max_groundwater'] * 0.3:
+            insights.append({
+                'type': 'danger',
+                'message': 'Low groundwater levels. Implement groundwater conservation measures'
+            })
+
+        # Crop recommendations
+        if recommendations:
+            insights.append({
+                'type': 'success',
+                'message': f"Best crop option: {recommendations[0]['crop'].title()} "
+                          f"(Suitability Score: {recommendations[0]['suitability_score']})"
+            })
+
+        return insights
+        
 if __name__ == '__main__':
     init_db()
     app.run(debug=True)

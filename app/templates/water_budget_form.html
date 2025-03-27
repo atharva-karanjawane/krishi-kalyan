@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3>Water Budget Analysis - {{ farm.farm_name }}</h3>
+    
+    <form method="POST" class="mt-4">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="annual_rainfall" class="form-label">Annual Rainfall (mm)</label>
+                    <input type="number" class="form-control" id="annual_rainfall" 
+                           name="annual_rainfall" required step="0.01"
+                           placeholder="Enter annual rainfall">
+                    <div class="form-text">Average annual rainfall in your area</div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="runoff_percentage" class="form-label">Runoff Percentage (%)</label>
+                    <input type="number" class="form-control" id="runoff_percentage" 
+                           name="runoff_percentage" required min="0" max="100" step="0.1"
+                           placeholder="Enter runoff percentage">
+                    <div class="form-text">Percentage of rainfall lost as runoff</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="current_groundwater" class="form-label">Current Groundwater Level (meters)</label>
+                    <input type="number" class="form-control" id="current_groundwater" 
+                           name="current_groundwater" required step="0.1"
+                           placeholder="Enter current groundwater level">
+                    <div class="form-text">Current groundwater level in meters</div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="max_groundwater" class="form-label">Maximum Groundwater Level (meters)</label>
+                    <input type="number" class="form-control" id="max_groundwater" 
+                           name="max_groundwater" required step="0.1"
+                           placeholder="Enter maximum groundwater level">
+                    <div class="form-text">Maximum possible groundwater level</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="soil_moisture" class="form-label">Soil Moisture (mm)</label>
+                    <input type="number" class="form-control" id="soil_moisture" 
+                           name="soil_moisture" required step="0.1"
+                           placeholder="Enter soil moisture">
+                    <div class="form-text">Current soil moisture level in mm</div>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Analyze Water Budget</button>
+    </form>
+</div>
+
+<div class="mt-4">
+    <h4>Guide for Measurements:</h4>
+    <ul class="list-group">
+        <li class="list-group-item">
+            <strong>Annual Rainfall:</strong> You can get this data from local weather stations or agricultural department
+        </li>
+        <li class="list-group-item">
+            <strong>Runoff Percentage:</strong> Typically ranges from 10-40% depending on slope and soil type
+        </li>
+        <li class="list-group-item">
+            <strong>Groundwater Level:</strong> Can be measured from wells or obtained from local water department
+        </li>
+        <li class="list-group-item">
+            <strong>Soil Moisture:</strong> Can be measured using a soil moisture meter or estimated based on recent rainfall
+        </li>
+    </ul>
+</div>
+{% endblock %}

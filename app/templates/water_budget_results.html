@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3>Water Budget Analysis Results - {{ farm.farm_name }}</h3>
+
+    <!-- Water Budget Score -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>Water Budget Score</h4>
+        </div>
+        <div class="card-body">
+            <div class="progress" style="height: 25px;">
+                <div class="progress-bar {% if results.water_score >= 80 %}bg-success
+                                       {% elif results.water_score >= 60 %}bg-info
+                                       {% elif results.water_score >= 40 %}bg-warning
+                                       {% else %}bg-danger{% endif %}"
+                     role="progressbar"
+                     style="width: {{ results.water_score }}%"
+                     aria-valuenow="{{ results.water_score }}"
+                     aria-valuemin="0"
+                     aria-valuemax="100">
+                    {{ results.water_score }}/100
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Water Budget Components -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>Water Budget Components</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Total Water Available:</strong> {{ results.water_budget.total_water_available }} m³</p>
+                    <p><strong>Effective Rainfall:</strong> {{ results.water_budget.effective_rainfall }} m³</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Available Groundwater:</strong> {{ results.water_budget.available_groundwater }} m³</p>
+                    <p><strong>Soil Moisture:</strong> {{ results.water_budget.soil_moisture }} m³</p>
+                    <p><strong>Runoff:</strong> {{ results.water_budget.runoff }} m³</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Crop Recommendations -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>Recommended Crops</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for crop in results.recommendations %}
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ crop.crop|title }}</h5>
+                            <p>Suitability Score: {{ crop.suitability_score }}/100</p>
+                            <p>Water Requirement: {{ crop.water_requirement }} m³</p>
+                            <p>Drought Resistance: {{ crop.drought_resistance }}/10</p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Insights -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>Insights and Recommendations</h4>
+        </div>
+        <div class="card-body">
+            {% for insight in results.insights %}
+            <div class="p-3 rounded text-white fw-bold m-2"
+                style="
+                    {% if insight.type == 'success' %} background-color: rgba(40, 167, 69, 0.8); 
+                    {% elif insight.type == 'danger' %} background-color: rgba(220, 53, 69, 0.8); 
+                    {% elif insight.type == 'warning' %} background-color: rgba(255, 193, 7, 0.8); color: #212529; 
+                    {% elif insight.type == 'info' %} background-color: rgba(23, 162, 184, 0.8); 
+                    {% else %} background-color: rgba(108, 117, 125, 0.5); {% endif %}">
+                {{ insight.message }}
+            </div>
+            {% endfor %}
+        </div>
+        
+        
+        
+    </div>
+
+    <a href="{{ url_for('water_budget', farm_id=farm.farm_id) }}" class="btn btn-primary">
+        Perform New Analysis
+    </a>
+</div>
+{% endblock %}
