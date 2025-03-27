@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card mb-4 p-5">
+        <h3>Financial Plan - {{ farm.farm_name }}</h3>
+    </div>
+
+    <!-- Summary Card -->
+    <div class="card mb-4">
+        <div class="card-header text-white">
+            <h4 class="mb-0">Financial Summary</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3 text-center">
+                    <h5>Total Investment</h5>
+                    <h3 class="text-primary">₹{{ "{:,.2f}".format(results.summary.total_investment) }}</h3>
+                </div>
+                <div class="col-md-3 text-center">
+                    <h5>Monthly Income</h5>
+                    <h3 class="text-success">₹{{ "{:,.2f}".format(results.monthly_breakdown.income) }}</h3>
+                </div>
+                <div class="col-md-3 text-center">
+                    <h5>Monthly Expenses</h5>
+                    <h3 class="text-danger">₹{{ "{:,.2f}".format(results.monthly_breakdown.expenses) }}</h3>
+                </div>
+                <div class="col-md-3 text-center">
+                    <h5>Monthly Profit</h5>
+                    <h3 class="text-success">₹{{ "{:,.2f}".format(results.monthly_breakdown.profit) }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Visualizations -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div id="cashFlowChart"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div id="costBreakdownChart"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <div id="recoveryTimelineChart"></div>
+        </div>
+    </div>
+
+    <!-- Equipment Details -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>Equipment Details</h4>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Equipment</th>
+                            <th>Cost</th>
+                            <th>Annual Maintenance</th>
+                            <th>Expected Lifespan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for equipment in results.equipment_details.equipment_list %}
+                        <tr>
+                            <td>{{ equipment.name|title }}</td>
+                            <td>₹{{ "{:,.2f}".format(equipment.cost) }}</td>
+                            <td>₹{{ "{:,.2f}".format(equipment.maintenance) }}</td>
+                            <td>{{ equipment.lifespan }} years</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>Recommendations</h4>
+        </div>
+        <div class="card-body">
+            {% for rec in results.recommendations %}
+            <div class="p-3 rounded text-white fw-bold m-2"
+            style="
+                {% if rec.type == 'success' %} background-color: rgba(40, 167, 69, 0.8); 
+                {% elif rec.type == 'danger' %} background-color: rgba(220, 53, 69, 0.8); 
+                {% elif rec.type == 'warning' %} background-color: rgba(255, 193, 7, 0.8); color: #212529; 
+                {% elif rec.type == 'info' %} background-color: rgba(23, 162, 184, 0.8); 
+                {% else %} background-color: rgba(108, 117, 125, 0.5); {% endif %}">
+            {{ rec.message }}
+        </div>
+            {% endfor %}
+        </div>
+
+        <div class="card-body">
+            {% for insight in results.insights %}
+            <div class="p-3 rounded text-white fw-bold m-2"
+                style="
+                    {% if insight.type == 'success' %} background-color: rgba(40, 167, 69, 0.8); 
+                    {% elif insight.type == 'danger' %} background-color: rgba(220, 53, 69, 0.8); 
+                    {% elif insight.type == 'warning' %} background-color: rgba(255, 193, 7, 0.8); color: #212529; 
+                    {% elif insight.type == 'info' %} background-color: rgba(23, 162, 184, 0.8); 
+                    {% else %} background-color: rgba(108, 117, 125, 0.5); {% endif %}">
+                {{ insight.message }}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <a href="{{ url_for('simple_financial_analysis', farm_id=farm.farm_id) }}" class="btn btn-primary">
+        Create New Plan
+    </a>
+</div>
+
+<!-- Plotly.js -->
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+<script>
+    // Cash Flow Chart
+    var cashFlowData = {{ results.plots.cash_flow|tojson }};
+    Plotly.newPlot('cashFlowChart', cashFlowData.data, cashFlowData.layout);
+
+    // Cost Breakdown Chart
+    var costBreakdownData = {{ results.plots.cost_breakdown|tojson }};
+    Plotly.newPlot('costBreakdownChart', costBreakdownData.data, costBreakdownData.layout);
+
+    // Recovery Timeline Chart
+    var recoveryTimelineData = {{ results.plots.recovery_timeline|tojson }};
+    Plotly.newPlot('recoveryTimelineChart', recoveryTimelineData.data, recoveryTimelineData.layout);
+</script>
+{% endblock %}

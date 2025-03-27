@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3>Financial Planning - {{ farm.farm_name }}</h3>
+    
+    <form method="POST" class="mt-4">
+        <!-- Equipment Selection -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Select Your Equipment</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="equipment" value="tractor" id="tractor">
+                            <label class="form-check-label" for="tractor">
+                                Tractor
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="equipment" value="harvester" id="harvester">
+                            <label class="form-check-label" for="harvester">
+                                Harvester
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="equipment" value="rotavator" id="rotavator">
+                            <label class="form-check-label" for="rotavator">
+                                Rotavator
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="equipment" value="sprayer" id="sprayer">
+                            <label class="form-check-label" for="sprayer">
+                                Sprayer
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Crop Information -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Crop Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="crop_type" class="form-label">Crop Type</label>
+                            <select class="form-select" id="crop_type" name="crop_type" required>
+                                <option value="">Select crop</option>
+                                <option value="rice">Rice</option>
+                                <option value="wheat">Wheat</option>
+                                <option value="maize">Maize</option>
+                                <option value="pulses">Pulses</option>
+                                <option value="vegetables">Vegetables</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="current_yield" class="form-label">Expected Yield (quintals)</label>
+                            <input type="number" class="form-control" id="current_yield" 
+                                   name="current_yield" required>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="market_price" class="form-label">Market Price (₹ per quintal)</label>
+                            <input type="number" class="form-control" id="market_price" 
+                                   name="market_price" required>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Generate Financial Plan</button>
+    </form>
+</div>
+{% endblock %}

@@ -9,6 +9,8 @@ from models.rap_filter import RAPFilterModel
 from models.impact_predictor import ImpactPredictor
 import json
 
+from financial_analysis import SimplifiedFinancialAnalyzer
+
 app = Flask(__name__)
 app.config['SECRET_KEY'] = '20051947'
 login_manager = LoginManager()
@@ -606,7 +608,6 @@ class WaterBudgetAnalyzer:
                 recommendations
             )
 
-            print(insights)
             return {
                 'water_budget': {
                     'total_water_available': round(total_water, 2),
@@ -731,6 +732,49 @@ class WaterBudgetAnalyzer:
 
         return insights
         
+@app.route('/simple_financial_analysis/<int:farm_id>', methods=['GET', 'POST'])
+@login_required
+def simple_financial_analysis(farm_id):
+    try:
+        with get_db_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute('''
+                SELECT * FROM farm_details
+                WHERE farm_id = ? AND user_id = ?
+            ''', (farm_id, current_user.id))
+            farm = cursor.fetchone()
+
+            if not farm:
+                flash('Farm not found or access denied', 'error')
+                return redirect(url_for('dashboard'))
+
+        if request.method == 'POST':
+            inputs = {
+                'equipment_selected': request.form.getlist('equipment'),
+                'crop_type': request.form.get('crop_type'),
+                'current_yield': float(request.form.get('current_yield', 0)),
+                'market_price': float(request.form.get('market_price', 0))
+            }
+
+            analyzer = SimplifiedFinancialAnalyzer()
+            results = analyzer.analyze_financials(farm, inputs)
+
+            return render_template(
+                'simple_financial_results.html',
+                results=results,
+                farm=farm
+            )
+
+        return render_template(
+            'simple_financial_form.html',
+            farm=farm
+        )
+
+    except Exception as e:
+        flash(f'Error: {str(e)}', 'error')
+        return redirect(url_for('dashboard'))
+
+
 if __name__ == '__main__':
     init_db()
     app.run(debug=True)
