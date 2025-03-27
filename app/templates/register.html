@@ -1,37 +1,265 @@
-{% extends "base.html" %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Farmer's Connect - Register</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        background: linear-gradient(135deg, #f0f4f8 0%, #e6f2e6 100%);
+      }
+      .register-container {
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+      }
+      .input-field {
+        transition: all 0.3s ease;
+        border: 2px solid #4a9c57;
+      }
+      .input-field:focus {
+        outline: none;
+        border-color: #2d7c36;
+        box-shadow: 0 0 0 3px rgba(74, 156, 87, 0.2);
+      }
+      .register-btn {
+        background-color: #4a9c57;
+        transition: all 0.3s ease;
+      }
+      .register-btn:hover {
+        background-color: #2d7c36;
+        transform: translateY(-3px);
+        box-shadow: 0 7px 14px rgba(50, 50, 93, 0.1),
+          0 3px 6px rgba(0, 0, 0, 0.08);
+      }
+      .field-icon {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #4a9c57;
+      }
+      .password-strength {
+        height: 4px;
+        transition: width 0.3s ease;
+      }
+    </style>
+  </head>
+  <body class="flex items-center justify-center min-h-screen">
+    <div class="register-container w-full max-w-md p-8 space-y-6 rounded-xl">
+      <div class="text-center">
+        <img
+          src="/api/placeholder/150/150"
+          alt="Farmer's Connect Logo"
+          class="mx-auto mb-6 rounded-full shadow-lg"
+        />
+        <h2 class="text-3xl font-bold text-gray-800">Create Your Account</h2>
+        <p class="text-gray-600 mt-2">Join Farmer's Connect Today</p>
+      </div>
 
-{% block title %}Register{% endblock %}
-
-{% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-header">
-                <h3 class="text-center">Register</h3>
-            </div>
-            <div class="card-body">
-                <form method="POST" action="{{ url_for('register') }}">
-                    <div class="mb-3">
-                        <label for="username" class="form-label">Username</label>
-                        <input type="text" class="form-control" id="username" name="username" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="email" class="form-label">Email</label>
-                        <input type="email" class="form-control" id="email" name="email" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="password" class="form-label">Password</label>
-                        <input type="password" class="form-control" id="password" name="password" required>
-                    </div>
-                    <div class="d-grid">
-                        <button type="submit" class="btn btn-primary">Register</button>
-                    </div>
-                </form>
-                <div class="text-center mt-3">
-                    <p>Already have an account? <a href="{{ url_for('login') }}">Login here</a></p>
-                </div>
-            </div>
+      <form method="POST" action="{{ url_for('register') }}" class="space-y-4">
+        <div class="relative">
+          <label
+            for="username"
+            class="block text-sm font-medium text-gray-700 mb-2"
+          >
+            <i class="fas fa-user mr-2"></i>Username
+          </label>
+          <div class="relative">
+            <input
+              type="text"
+              id="username"
+              name="username"
+              required
+              class="input-field w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+              placeholder="Choose a unique username"
+            />
+            <i class="fas fa-user-circle field-icon"></i>
+          </div>
         </div>
+
+        <div class="relative">
+          <label
+            for="email"
+            class="block text-sm font-medium text-gray-700 mb-2"
+          >
+            <i class="fas fa-envelope mr-2"></i>Email
+          </label>
+          <div class="relative">
+            <input
+              type="email"
+              id="email"
+              name="email"
+              required
+              class="input-field w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+              placeholder="Enter your email address"
+            />
+            <i
+              class="fas fa-check-circle field-icon"
+              id="emailValidIcon"
+              style="display: none"
+            ></i>
+          </div>
+        </div>
+
+        <div class="relative">
+          <label
+            for="password"
+            class="block text-sm font-medium text-gray-700 mb-2"
+          >
+            <i class="fas fa-lock mr-2"></i>Password
+          </label>
+          <div class="relative">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              required
+              class="input-field w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+              placeholder="Create a strong password"
+            />
+            <i class="fas fa-eye-slash field-icon" id="togglePassword"></i>
+          </div>
+          <div class="mt-1 flex">
+            <div
+              id="passwordStrength"
+              class="password-strength w-0 bg-red-500"
+            ></div>
+          </div>
+          <p id="passwordHint" class="text-xs text-gray-500 mt-1">
+            Password strength: Weak
+          </p>
+        </div>
+
+        <div>
+          <button
+            type="submit"
+            class="register-btn w-full flex justify-center py-3 px-4 border border-transparent rounded-lg text-white font-medium hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+          >
+            Create Account
+          </button>
+        </div>
+      </form>
+
+      <div class="text-center mt-4">
+        <p class="text-sm text-gray-600">
+          Already have an account?
+          <a
+            href="{{ url_for('login') }}"
+            class="font-medium text-green-600 hover:text-green-500"
+          >
+            Login here
+          </a>
+        </p>
+      </div>
+
+      <div class="mt-6 text-center">
+        <div class="relative">
+          <div class="absolute inset-0 flex items-center">
+            <div class="w-full border-t border-gray-300"></div>
+          </div>
+          <div class="relative flex justify-center text-sm">
+            <span class="px-2 bg-white text-gray-500"> Or register with </span>
+          </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-3 gap-3">
+          <button
+            class="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-lg shadow-sm bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"
+          >
+            <i class="fab fa-google"></i>
+          </button>
+          <button
+            class="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-lg shadow-sm bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"
+          >
+            <i class="fab fa-facebook"></i>
+          </button>
+          <button
+            class="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-lg shadow-sm bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"
+          >
+            <i class="fab fa-apple"></i>
+          </button>
+        </div>
+      </div>
     </div>
-</div>
-{% endblock %}
+
+    <!-- Font Awesome for Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css"
+    />
+
+    <script>
+      // Password toggle visibility
+      const passwordInput = document.getElementById("password");
+      const togglePassword = document.getElementById("togglePassword");
+      const passwordStrength = document.getElementById("passwordStrength");
+      const passwordHint = document.getElementById("passwordHint");
+      const emailValidIcon = document.getElementById("emailValidIcon");
+
+      // Password visibility toggle
+      togglePassword.addEventListener("click", function () {
+        const type =
+          passwordInput.getAttribute("type") === "password"
+            ? "text"
+            : "password";
+        passwordInput.setAttribute("type", type);
+        this.classList.toggle("fa-eye");
+        this.classList.toggle("fa-eye-slash");
+      });
+
+      // Password strength checker
+      passwordInput.addEventListener("input", function () {
+        const password = this.value;
+        let strength = 0;
+
+        // Check length
+        if (password.length >= 8) strength++;
+
+        // Check complexity
+        if (password.match(/[a-z]+/)) strength++;
+        if (password.match(/[A-Z]+/)) strength++;
+        if (password.match(/[0-9]+/)) strength++;
+        if (password.match(/[$@#&!]+/)) strength++;
+
+        // Update strength display
+        switch (strength) {
+          case 0:
+          case 1:
+            passwordStrength.style.width = "25%";
+            passwordStrength.style.backgroundColor = "red";
+            passwordHint.textContent = "Password strength: Weak";
+            break;
+          case 2:
+          case 3:
+            passwordStrength.style.width = "50%";
+            passwordStrength.style.backgroundColor = "orange";
+            passwordHint.textContent = "Password strength: Medium";
+            break;
+          case 4:
+          case 5:
+            passwordStrength.style.width = "100%";
+            passwordStrength.style.backgroundColor = "green";
+            passwordHint.textContent = "Password strength: Strong";
+            break;
+        }
+      });
+
+      // Basic email validation
+      const emailInput = document.getElementById("email");
+      emailInput.addEventListener("input", function () {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (emailRegex.test(this.value)) {
+          emailValidIcon.style.display = "block";
+        } else {
+          emailValidIcon.style.display = "none";
+        }
+      });
+    </script>
+  </body>
+</html>
