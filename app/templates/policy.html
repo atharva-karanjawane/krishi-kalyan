@@ -2,7 +2,7 @@
     content %}
     <div class="container mx-auto p-4" id="policy-section">
         <section class="bg-white p-4 rounded-lg shadow-md mb-6">
-            <h2 class="text-xl font-bold mb-4">Recent and Active Policies</h2>
+            <h2 class="card-header text-xl font-bold mb-4">Recent and Active Policies</h2>
             <div id="policy-list" class="grid grid-cols-1 gap-4"></div>
         </section>
     </div>
@@ -20,6 +20,7 @@
                             <h3 class="text-lg font-bold">${policy.scheme_name}</h3>
                             <p class="text-gray-600">${policy.scheme_details}</p>
                         `;
+                        policyItem.classList.add('card');
                         policyList.appendChild(policyItem);
                     });
                 })
