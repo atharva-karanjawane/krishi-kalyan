@@ -1,72 +1,127 @@
 {% extends "base.html" %} {% block title %}Dashboard{% endblock %} {% block
 content %}
-<div class="row mb-4">
-  <div class="col">
-    <h2>Your Farms</h2>
-  </div>
-  <div class="col text-end">
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-5">
+    <h1 class="fw-bold text-success">Your Farms</h1>
     <button
       type="button"
-      class="btn btn-success"
+      class="btn btn-success rounded-pill px-4 py-2 d-flex align-items-center"
       data-bs-toggle="modal"
       data-bs-target="#addFarmModal"
     >
-      <i class="fas fa-plus"></i> Add New Farm
+      <i class="fas fa-plus me-2"></i> Add New Farm
     </button>
   </div>
-</div>
 
-{% if farm_data %}
-<div class="row">
-  {% for data in farm_data %}
-  <div class="col-md-6 mb-4">
-    <div class="card border-success">
-      <div class="card-header bg-success text-white">
-        <h5 class="card-title mb-0">{{ data.farm.farm_name }}</h5>
-      </div>
-      <div class="card-body">
-        <h6>Farm Details:</h6>
-        <p>
-          <strong>Area:</strong> {{ data.farm.total_area }} sq meters<br />
-          <strong>Soil Type:</strong> {{ data.farm.soil_type }}<br />
-          {% if data.farm.last_harvest_crop %}
-          <strong>Last Crop:</strong> {{ data.farm.last_harvest_crop }}<br />
-          {% endif %} {% if data.farm.last_harvest_date %}
-          <strong>Last Harvest:</strong> {{ data.farm.last_harvest_date }}<br />
-          {% endif %}
-        </p>
+  {% if farm_data %}
+  <div class="row g-4">
+    {% for data in farm_data %}
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm rounded-3 overflow-hidden h-100">
+        <div class="card-header bg-success text-white py-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0 fw-semibold">
+              {{ data.farm.farm_name }}
+            </h5>
+            <span class="badge bg-white text-success"
+              >{{ data.farm.soil_type|capitalize }}</span
+            >
+          </div>
+        </div>
+        <div class="card-body p-4">
+          <div class="row">
+            <div class="col-md-6">
+              <h6 class="fw-semibold text-success mb-3">Farm Details</h6>
+              <ul class="list-unstyled mb-4">
+                <li class="mb-2 d-flex">
+                  <span class="me-2 text-muted"
+                    ><i class="fas fa-ruler-combined fa-fw"></i
+                  ></span>
+                  <span>{{ data.farm.total_area }} m²</span>
+                </li>
+                {% if data.farm.last_harvest_crop %}
+                <li class="mb-2 d-flex">
+                  <span class="me-2 text-muted"
+                    ><i class="fas fa-leaf fa-fw"></i
+                  ></span>
+                  <span>Last crop: {{ data.farm.last_harvest_crop }}</span>
+                </li>
+                {% endif %} {% if data.farm.last_harvest_date %}
+                <li class="mb-2 d-flex">
+                  <span class="me-2 text-muted"
+                    ><i class="fas fa-calendar-alt fa-fw"></i
+                  ></span>
+                  <span>Last harvest: {{ data.farm.last_harvest_date }}</span>
+                </li>
+                {% endif %}
+              </ul>
+            </div>
 
-        {% if data.sensor_data %}
-        <h6>Latest Sensor Readings:</h6>
-        <p>
-          <strong>Temperature:</strong> {{ data.sensor_data.temperature }}°C<br />
-          <strong>Humidity:</strong> {{ data.sensor_data.humidity }}%<br />
-          <strong>NPK Values:</strong> {{ data.sensor_data.nitrogen }}-{{
-          data.sensor_data.phosphorus }}-{{ data.sensor_data.potassium }}
-        </p>
-        {% else %}
-        <p class="text-muted">No sensor data available</p>
-        {% endif %}
+            <div class="col-md-6">
+              {% if data.sensor_data %}
+              <h6 class="fw-semibold text-success mb-3">Sensor Readings</h6>
+              <div class="d-flex flex-wrap gap-3 mb-3">
+                <div class="bg-light-success p-2 rounded-3">
+                  <small class="text-muted d-block">Temperature</small>
+                  <span class="fw-bold"
+                    >{{ data.sensor_data.temperature }}°C</span
+                  >
+                </div>
+                <div class="bg-light-success p-2 rounded-3">
+                  <small class="text-muted d-block">Humidity</small>
+                  <span class="fw-bold">{{ data.sensor_data.humidity }}%</span>
+                </div>
+                <div class="bg-light-success p-2 rounded-3">
+                  <small class="text-muted d-block">NPK</small>
+                  <span class="fw-bold"
+                    >{{ data.sensor_data.nitrogen }}-{{
+                    data.sensor_data.phosphorus }}-{{ data.sensor_data.potassium
+                    }}</span
+                  >
+                </div>
+              </div>
+              {% else %}
+              <div class="alert alert-light border rounded-3">
+                <i class="fas fa-info-circle text-muted me-2"></i>
+                No sensor data available
+              </div>
+              {% endif %}
+            </div>
+          </div>
 
-        <div class="mt-3">
-          <a
-            href="{{ url_for('start_analysis', farm_id=data.farm.farm_id) }}"
-            class="btn btn-success btn-sm"
-          >
-            <i class="fas fa-chart-line"></i> Get RAP Recommendations
-          </a>
+          <div class="d-grid mt-4">
+            <a
+              href="{{ url_for('start_analysis', farm_id=data.farm.farm_id) }}"
+              class="btn btn-outline-success rounded-pill py-2"
+            >
+              <i class="fas fa-chart-line me-2"></i> Get RAP Recommendations
+            </a>
+          </div>
         </div>
       </div>
     </div>
+    {% endfor %}
   </div>
-  {% endfor %}
+  {% else %}
+  <div class="card border-0 shadow-sm rounded-3">
+    <div class="card-body text-center py-5">
+      <i class="fas fa-tractor text-muted mb-3" style="font-size: 3rem"></i>
+      <h4 class="fw-semibold mb-3">No Farms Added Yet</h4>
+      <p class="text-muted mb-4">
+        Get started by adding your first farm to monitor and analyze
+      </p>
+      <button
+        type="button"
+        class="btn btn-success rounded-pill px-4 py-2"
+        data-bs-toggle="modal"
+        data-bs-target="#addFarmModal"
+      >
+        <i class="fas fa-plus me-2"></i> Add New Farm
+      </button>
+    </div>
+  </div>
+  {% endif %}
 </div>
-{% else %}
-<div class="alert alert-info">
-  You haven't added any farms yet. Click the "Add New Farm" button to get
-  started.
-</div>
-{% endif %}
 
 <!-- Add Farm Modal -->
 <div
@@ -76,106 +131,143 @@ content %}
   aria-labelledby="addFarmModalLabel"
   aria-hidden="true"
 >
-  <div class="modal-dialog modal-lg">
-    <div class="modal-content">
-      <div class="modal-header border-0">
-        <h5 class="modal-title">Add New Farm</h5>
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-3 overflow-hidden">
+      <div class="modal-header bg-light-success border-0 py-3 px-4">
+        <h5 class="modal-title fw-semibold">Add New Farm</h5>
         <button
           type="button"
           class="btn-close"
           data-bs-dismiss="modal"
+          aria-label="Close"
         ></button>
       </div>
 
-      <div class="progress-container">
-        <div class="progress-line">
-          <div class="progress-line-fill"></div>
+      <div class="px-4 pt-3 pb-1">
+        <div class="progress-container position-relative">
+          <div class="progress-line position-absolute top-50 start-0 end-0">
+            <div class="progress-line-fill"></div>
+          </div>
+          <div class="d-flex justify-content-between">
+            <div
+              class="progress-step active rounded-circle d-flex align-items-center justify-content-center"
+            >
+              <span>1</span>
+            </div>
+            <div
+              class="progress-step rounded-circle d-flex align-items-center justify-content-center"
+            >
+              <span>2</span>
+            </div>
+            <div
+              class="progress-step rounded-circle d-flex align-items-center justify-content-center"
+            >
+              <span>3</span>
+            </div>
+          </div>
         </div>
-        <div class="progress-step" data-step="1">1</div>
-        <div class="progress-step" data-step="2">2</div>
-        <div class="progress-step" data-step="3">3</div>
       </div>
 
       <form action="{{ url_for('add_farm') }}" method="POST">
         <input type="hidden" id="longitude" name="longitude" value="" />
         <input type="hidden" id="latitude" name="latitude" value="" />
-        <div class="modal-body">
+        <div class="modal-body px-4 py-3">
           <!-- Step 1: Farm Basic Info -->
           <div class="form-step active" data-step="1">
-            <h6 class="mb-4">Farm Basic Information</h6>
-            <div class="mb-3">
-              <label for="farm_name" class="form-label">Farm Name</label>
+            <h6 class="fw-semibold text-success mb-4">
+              Farm Basic Information
+            </h6>
+            <div class="mb-4">
+              <label for="farm_name" class="form-label fw-medium"
+                >Farm Name</label
+              >
               <input
                 type="text"
-                class="form-control"
+                class="form-control rounded-2 py-2 px-3"
                 id="farm_name"
                 name="farm_name"
+                placeholder="Enter farm name"
                 required
               />
+              <div class="invalid-feedback">Please provide a farm name</div>
             </div>
             <div class="mb-3">
-              <label for="soil_type" class="form-label">Soil Type</label>
+              <label for="soil_type" class="form-label fw-medium"
+                >Soil Type</label
+              >
               <select
-                class="form-select"
+                class="form-select rounded-2 py-2 px-3"
                 id="soil_type"
                 name="soil_type"
                 required
               >
-                <option value="">Select soil type</option>
+                <option value="" disabled selected>Select soil type</option>
                 <option value="clay">Clay</option>
                 <option value="sandy">Sandy</option>
                 <option value="loamy">Loamy</option>
                 <option value="silt">Silt</option>
               </select>
+              <div class="invalid-feedback">Please select a soil type</div>
             </div>
           </div>
 
           <!-- Step 2: Farm Dimensions -->
           <div class="form-step" data-step="2">
-            <h6 class="mb-4">Farm Dimensions</h6>
-            <div class="mb-3">
-              <label for="width" class="form-label">Width (meters)</label>
-              <input
-                type="number"
-                class="form-control"
-                id="width"
-                name="width"
-                required
-              />
-            </div>
-            <div class="mb-3">
-              <label for="length" class="form-label">Length (meters)</label>
-              <input
-                type="number"
-                class="form-control"
-                id="length"
-                name="length"
-                required
-              />
+            <h6 class="fw-semibold text-success mb-4">Farm Dimensions</h6>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="width" class="form-label fw-medium"
+                  >Width (meters)</label
+                >
+                <input
+                  type="number"
+                  class="form-control rounded-2 py-2 px-3"
+                  id="width"
+                  name="width"
+                  placeholder="Enter width"
+                  required
+                />
+                <div class="invalid-feedback">Please enter width</div>
+              </div>
+              <div class="col-md-6">
+                <label for="length" class="form-label fw-medium"
+                  >Length (meters)</label
+                >
+                <input
+                  type="number"
+                  class="form-control rounded-2 py-2 px-3"
+                  id="length"
+                  name="length"
+                  placeholder="Enter length"
+                  required
+                />
+                <div class="invalid-feedback">Please enter length</div>
+              </div>
             </div>
           </div>
 
           <!-- Step 3: Harvest Information -->
           <div class="form-step" data-step="3">
-            <h6 class="mb-4">Harvest Information</h6>
-            <div class="mb-3">
-              <label for="last_harvest_crop" class="form-label"
+            <h6 class="fw-semibold text-success mb-4">Harvest Information</h6>
+            <div class="mb-4">
+              <label for="last_harvest_crop" class="form-label fw-medium"
                 >Last Harvested Crop</label
               >
               <input
                 type="text"
-                class="form-control"
+                class="form-control rounded-2 py-2 px-3"
                 id="last_harvest_crop"
                 name="last_harvest_crop"
+                placeholder="Enter crop name"
               />
             </div>
             <div class="mb-3">
-              <label for="last_harvest_date" class="form-label"
+              <label for="last_harvest_date" class="form-label fw-medium"
                 >Last Harvest Date</label
               >
               <input
                 type="date"
-                class="form-control"
+                class="form-control rounded-2 py-2 px-3"
                 id="last_harvest_date"
                 name="last_harvest_date"
               />
@@ -183,25 +275,29 @@ content %}
           </div>
         </div>
 
-        <div class="modal-footer border-0">
+        <div class="modal-footer border-0 bg-light px-4 py-3">
           <button
             type="button"
-            class="btn btn-secondary me-2"
+            class="btn btn-outline-secondary rounded-pill px-4 py-2"
             id="prevStep"
             style="display: none"
           >
-            Previous
+            <i class="fas fa-arrow-left me-2"></i> Previous
           </button>
-          <button type="button" class="btn btn-success" id="nextStep">
-            Next
+          <button
+            type="button"
+            class="btn btn-success rounded-pill px-4 py-2 ms-auto"
+            id="nextStep"
+          >
+            Next <i class="fas fa-arrow-right ms-2"></i>
           </button>
           <button
             type="submit"
-            class="btn btn-primary"
+            class="btn btn-success rounded-pill px-4 py-2"
             id="submitForm"
             style="display: none"
           >
-            Add Farm
+            <i class="fas fa-check me-2"></i> Add Farm
           </button>
         </div>
       </form>
@@ -211,67 +307,109 @@ content %}
 
 <style>
   :root {
-    --primary-green: #4caf50;
-    --secondary-green: #81c784;
-    --background-color: #f0f4f0;
+    --primary-green: #28a745;
+    --secondary-green: #5cb85c;
+    --light-green: #e8f5e9;
+    --background-color: #f8f9fa;
+    --card-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.05);
   }
 
   body {
     background-color: var(--background-color);
-    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: none;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--card-shadow);
+  }
+
+  .bg-light-success {
+    background-color: var(--light-green);
   }
 
   .progress-container {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 30px;
-    position: relative;
+    margin: 1.5rem 2.5rem;
   }
 
   .progress-step {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
+    width: 2.5rem;
+    height: 2.5rem;
     background-color: #e0e0e0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-weight: bold;
+    color: #757575;
+    font-weight: 600;
     position: relative;
     z-index: 1;
-    transition: background-color 0.3s ease;
+    transition: all 0.3s ease;
   }
 
   .progress-step.active {
     background-color: var(--primary-green);
+    color: white;
+    transform: scale(1.1);
   }
 
   .progress-line {
-    position: absolute;
-    top: 50%;
-    left: 0;
-    right: 0;
-    height: 4px;
+    height: 3px;
     background-color: #e0e0e0;
+    top: 50%;
+    transform: translateY(-50%);
     z-index: 0;
   }
 
   .progress-line-fill {
-    position: absolute;
-    top: 50%;
-    left: 0;
-    height: 4px;
+    height: 3px;
     background-color: var(--primary-green);
     transition: width 0.3s ease;
   }
 
   .form-step {
     display: none;
+    animation: fadeIn 0.3s ease;
   }
 
   .form-step.active {
     display: block;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .form-control,
+  .form-select {
+    border: 1px solid #dee2e6;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+  }
+
+  .form-control:focus,
+  .form-select:focus {
+    border-color: var(--primary-green);
+    box-shadow: 0 0 0 0.25rem rgba(40, 167, 69, 0.25);
+  }
+
+  .invalid-feedback {
+    font-size: 0.85rem;
+  }
+
+  .is-invalid {
+    border-color: #dc3545;
+  }
+
+  .is-invalid:focus {
+    box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.25);
   }
 </style>
 
@@ -289,14 +427,16 @@ content %}
 
     // Function to update the progress bar
     function updateProgressBar() {
-      progressSteps.forEach((step) => {
+      progressSteps.forEach((step, index) => {
         step.classList.remove("active");
-        if (parseInt(step.dataset.step) <= currentStep) {
+        if (index < currentStep) {
           step.classList.add("active");
         }
       });
 
-      progressLineFill.style.width = `${(currentStep - 1) * 50}%`;
+      const progressPercentage =
+        ((currentStep - 1) / (progressSteps.length - 1)) * 100;
+      progressLineFill.style.width = `${progressPercentage}%`;
     }
 
     // Function to validate the current step
@@ -305,34 +445,36 @@ content %}
         `.form-step[data-step="${step}"]`
       );
       const requiredFields = currentStepElement.querySelectorAll("[required]");
+      let isValid = true;
 
-      for (let field of requiredFields) {
+      requiredFields.forEach((field) => {
         if (!field.value.trim()) {
           field.classList.add("is-invalid");
-          return false;
+          isValid = false;
         } else {
           field.classList.remove("is-invalid");
         }
-      }
-      return true;
+      });
+
+      return isValid;
     }
 
     // Next button click event
     nextBtn.addEventListener("click", function () {
       if (validateStep(currentStep)) {
-        if (currentStep < 3) {
+        if (currentStep < formSteps.length) {
           formSteps[currentStep - 1].classList.remove("active");
           formSteps[currentStep].classList.add("active");
           currentStep++;
           updateProgressBar();
 
           if (currentStep > 1) {
-            prevBtn.style.display = "block";
+            prevBtn.style.display = "inline-flex";
           }
 
-          if (currentStep === 3) {
+          if (currentStep === formSteps.length) {
             nextBtn.style.display = "none";
-            submitBtn.style.display = "block";
+            submitBtn.style.display = "inline-flex";
           }
         }
       }
@@ -350,18 +492,16 @@ content %}
           prevBtn.style.display = "none";
         }
 
-        nextBtn.style.display = "block";
+        nextBtn.style.display = "inline-flex";
         submitBtn.style.display = "none";
       }
     });
 
-    // Optional: Show validation errors in real-time
+    // Real-time validation
     form.querySelectorAll("[required]").forEach((field) => {
       field.addEventListener("input", function () {
         if (this.value.trim()) {
           this.classList.remove("is-invalid");
-        } else {
-          this.classList.add("is-invalid");
         }
       });
     });
