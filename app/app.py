@@ -123,6 +123,11 @@ def dashboard():
         flash(f'Error loading dashboard: {str(e)}', 'error')
         return redirect(url_for('index'))
 
+@app.route('/policy')
+@login_required
+def policy():
+    return render_template('policy.html')
+
 @app.route('/logout')
 @login_required
 def logout():
