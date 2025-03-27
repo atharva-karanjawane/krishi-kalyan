@@ -2,6 +2,7 @@ from flask import Flask, request, jsonify, session, render_template, redirect, u
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 import sqlite3
+from database import get_db_connection, init_db, get_farm_data, save_rap_analysis, DB_FILE
 from models.rap_filter import RAPFilterModel
 from models.impact_predictor import ImpactPredictor
 import json
@@ -11,6 +12,8 @@ app.config['SECRET_KEY'] = '20051947'
 login_manager = LoginManager()
 login_manager.init_app(app)
 login_manager.login_view = 'login'
+
+DB_NAME = DB_FILE
 
 class User(UserMixin):
     def __init__(self, id, username, email):
@@ -353,6 +356,86 @@ def perform_analysis(farm_id):
         print(f"Error in comprehensive analysis: {str(e)}")
         return jsonify({'status': 'error', 'message': str(e)})
 
+@app.route('/view', methods=['GET'])
+def view_data():
+    try:
+        # Get the last 20 readings from the database
+        conn = sqlite3.connect(DB_NAME)
+        conn.row_factory = sqlite3.Row  # This enables column access by name
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT * FROM SensorReadings
+            ORDER BY timestamp DESC
+            LIMIT 20
+        """)
+        rows = cursor.fetchall()
+        conn.close()
+
+        # Convert to HTML table
+        table_rows = ""
+        for row in rows:
+            table_rows += f"""
+            <tr>
+                <td>{row['timestamp']}</td>
+                <td>{row['moisture']:.2f}</td>
+                <td>{row['conductivity']:.2f}</td>
+                <td>{row['nitrogen']:.2f}</td>
+                <td>{row['phosphorus']:.2f}</td>
+                <td>{row['potassium']:.2f}</td>
+            </tr>
+            """
+
+        return f"""
+        <html>
+            <head>
+                <title>Soil Sensor Data</title>
+                <meta name="viewport" content="width=device-width, initial-scale=1">
+                <style>
+                    body {{ font-family: Arial, sans-serif; margin: 0; padding: 0; }}
+                    .container {{ max-width: 1200px; margin: 0 auto; padding: 20px; }}
+                    h1 {{ color: #4CAF50; }}
+                    table {{ border-collapse: collapse; width: 100%; }}
+                    th, td {{ text-align: left; padding: 12px 8px; }}
+                    tr:nth-child(even) {{ background-color: #f2f2f2; }}
+                    th {{ background-color: #4CAF50; color: white; }}
+                    .back {{ margin-top: 20px; }}
+                    .back a {{ color: #4CAF50; text-decoration: none; display: inline-block; padding: 10px 15px; }}
+                    .back a:hover {{ text-decoration: underline; }}
+                    @media (max-width: 768px) {{
+                        table {{ display: block; overflow-x: auto; }}
+                    }}
+                </style>
+            </head>
+            <body>
+                <div class="container">
+                    <h1>Recent Soil Sensor Readings</h1>
+                    <table>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Moisture (%)</th>
+                            <th>Conductivity (µS/cm)</th>
+                            <th>Nitrogen</th>
+                            <th>Phosphorus</th>
+                            <th>Potassium</th>
+                        </tr>
+                        {table_rows}
+                    </table>
+                    <div class="back">
+                        <a href="/">← Back to Home</a>
+                    </div>
+                </div>
+                <script>
+                    // Auto-refresh every 60 seconds
+                    setTimeout(function() {{
+                        location.reload();
+                    }}, 60000);
+                </script>
+            </body>
+        </html>
+        """
+    except Exception as e:
+        return f"Error retrieving data: {e}"
+    
 if __name__ == '__main__':
     init_db()
     app.run(debug=True)
