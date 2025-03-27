@@ -1,5 +1,7 @@
+import os
 from flask import Flask, request, jsonify, session, render_template, redirect, url_for, flash, jsonify
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
+import requests
 from werkzeug.security import generate_password_hash, check_password_hash
 import sqlite3
 from database import get_db_connection, init_db, get_farm_data, save_rap_analysis, DB_FILE
@@ -123,10 +125,63 @@ def dashboard():
         flash(f'Error loading dashboard: {str(e)}', 'error')
         return redirect(url_for('index'))
 
+@app.route('/weather', methods=['GET'])
+def get_weather():
+    """Fetch weather data from OpenWeatherMap API based on coordinates."""
+    lat = request.args.get('lat')
+    lon = request.args.get('lon')
+    session['lat'] = lat
+    session['lon'] = lon
+    if not lat or not lon:
+        return jsonify({"error": "Missing latitude or longitude"}), 400
+
+    weather_api_url = f"https://api.openweathermap.org/data/2.5/weather?lat={lat}&lon={lon}&appid={'7ee802738c183066bcd45694bab60c5b'}&units=metric"
+
+    try:
+        response = requests.get(weather_api_url)
+        response.raise_for_status()  # Raise an error for HTTP issues
+        data = response.json()
+
+        # Extract relevant weather data
+        weather_info = {
+            "temperature": data["main"]["temp"],
+            "feels_like": data["main"]["feels_like"],
+            "humidity": data["main"]["humidity"],
+            "wind_speed": data["wind"]["speed"],
+            "condition": data["weather"][0]["main"],
+            "description": data["weather"][0]["description"],
+            "icon": data["weather"][0]["icon"]
+        }
+
+        session['temperature'] = data["main"]["temp"]
+        session['humidity'] = data["main"]["humidity"]
+
+        print(session['temperature'])
+        print(session['humidity'])
+
+        return jsonify(weather_info)
+
+    except requests.exceptions.RequestException as e:
+        return jsonify({"error": str(e)}), 500
+    
+@app.route('/get_policy')
+@login_required
+def get_policy():
+    try:
+        file_path = os.path.join(os.path.dirname(__file__), "schemes.json")
+        with open(file_path, 'r', encoding='utf-8') as file:
+            data = json.load(file)
+        return jsonify(data)
+    except json.JSONDecodeError:
+        return jsonify({"error": "Invalid JSON format"}), 500
+    except Exception as e:
+        return jsonify({"error": "Failed to load data", "message": str(e)}), 500
+    
 @app.route('/policy')
 @login_required
 def policy():
     return render_template('policy.html')
+
 
 @app.route('/logout')
 @login_required
