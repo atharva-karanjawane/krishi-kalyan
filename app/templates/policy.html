@@ -1,0 +1,30 @@
+{% extends "base.html" %} {% block title %}Policy{% endblock %} {% block
+    content %}
+    <div class="container mx-auto p-4" id="policy-section">
+        <section class="bg-white p-4 rounded-lg shadow-md mb-6">
+            <h2 class="text-xl font-bold mb-4">Recent and Active Policies</h2>
+            <div id="policy-list" class="grid grid-cols-1 gap-4"></div>
+        </section>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            fetch("/get_policy")
+                .then(response => response.json())
+                .then(data => {
+                    const policyList = document.getElementById("policy-list");
+                    data.forEach(policy => {
+                        const policyItem = document.createElement("div");
+                        policyItem.className = "bg-blue-100 p-4 rounded-lg shadow-md";
+                        policyItem.innerHTML = `
+                            <h3 class="text-lg font-bold">${policy.scheme_name}</h3>
+                            <p class="text-gray-600">${policy.scheme_details}</p>
+                        `;
+                        policyList.appendChild(policyItem);
+                    });
+                })
+                .catch(error => console.error("Error fetching policies:", error));
+        });
+    </script>
+    {% endblock %}
+    
