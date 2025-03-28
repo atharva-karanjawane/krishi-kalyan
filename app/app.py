@@ -870,6 +870,12 @@ def get_data():
         print(f"Error: {e}")
         return jsonify({'error': str(e)})
 
+
+@app.route('/generate_report/<int:farm_id>', methods=['GET', 'POST'])
+def generate_report(farm_id):
+    pass
+
+
 if __name__ == '__main__':
     init_db()
     init_db2()
