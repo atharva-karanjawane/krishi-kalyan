@@ -16,7 +16,7 @@
 
   <!-- Weather Report Card -->
   <div class="card mb-4">
-    <div class="card-header text-white">
+    <div class="card-header text-white bg-success">
       <h5 class="mb-0"><i class="fas fa-cloud-sun me-2"></i> Weather Report</h5>
     </div>
     <div class="card-body">
@@ -26,7 +26,7 @@
             <i class="fas fa-temperature-high fa-2x text-primary me-3"></i>
             <div>
               <small class="text-muted">Temperature</small>
-              <h4 id = "temperature" class="mb-0">28°C</h4>
+              <h4 id="temperature" class="mb-0">28°C</h4>
             </div>
           </div>
         </div>
@@ -35,7 +35,7 @@
             <i class="fas fa-tint fa-2x text-info me-3"></i>
             <div>
               <small class="text-muted">Humidity</small>
-              <h4 id = "humidity" class="mb-0">65%</h4>
+              <h4 id="humidity" class="mb-0">65%</h4>
             </div>
           </div>
         </div>
@@ -44,7 +44,7 @@
             <i class="fas fa-wind fa-2x text-secondary me-3"></i>
             <div>
               <small class="text-muted">Wind Speed</small>
-              <h4 id = "wind_speed" class="mb-0">12 km/h</h4>
+              <h4 id="wind_speed" class="mb-0">12 km/h</h4>
             </div>
           </div>
         </div>
@@ -52,36 +52,93 @@
     </div>
   </div>
 
-  <script>
-    function getWeather() {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(position => {
-                let lat = position.coords.latitude;
-                let lon = position.coords.longitude;
+  <!-- Soil Monitoring Dashboard -->
+  <div class="card mb-4">
+    <div class="card-header text-white bg-success">
+      <h5 class="mb-0"><i class="fas fa-seedling me-2"></i> Soil Monitoring</h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-3 mb-4">
+        <div class="col-md-2 col-6">
+          <div class="card bg-light-success border-0 h-100">
+            <div class="card-body text-center">
+              <div class="text-muted small">Moisture</div>
+              <div class="h4 fw-bold" id="moisture">--</div>
+              <div class="text-muted small">%</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-2 col-6">
+          <div class="card bg-light-success border-0 h-100">
+            <div class="card-body text-center">
+              <div class="text-muted small">Conductivity</div>
+              <div class="h4 fw-bold" id="conductivity">--</div>
+              <div class="text-muted small">µS/cm</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-2 col-6">
+          <div class="card bg-light-success border-0 h-100">
+            <div class="card-body text-center">
+              <div class="text-muted small">Nitrogen</div>
+              <div class="h4 fw-bold" id="nitrogen">--</div>
+              <div class="text-muted small">mg/kg</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-2 col-6">
+          <div class="card bg-light-success border-0 h-100">
+            <div class="card-body text-center">
+              <div class="text-muted small">Phosphorus</div>
+              <div class="h4 fw-bold" id="phosphorus">--</div>
+              <div class="text-muted small">mg/kg</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-2 col-6">
+          <div class="card bg-light-success border-0 h-100">
+            <div class="card-body text-center">
+              <div class="text-muted small">Potassium</div>
+              <div class="h4 fw-bold" id="potassium">--</div>
+              <div class="text-muted small">mg/kg</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-2 col-6">
+          <div class="card bg-light-success border-0 h-100">
+            <div class="card-body text-center">
+              <div class="text-muted small">pH Level</div>
+              <div class="h4 fw-bold" id="ph_level">--</div>
+              <div class="text-muted small">pH</div>
+            </div>
+          </div>
+        </div>
+      </div>
 
-                fetch(`/weather?lat=${lat}&lon=${lon}`)
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.error) {
-                            console.error(`Error: ${data.error}`);
-                        } else {
-                            console.log(data);
-                            document.getElementById('temperature').innerText = `${data.temperature} °C`;
-                            document.getElementById('humidity').innerText = `${data.humidity}%`;
-                            document.getElementById('wind_speed').innerText = `${data.wind_speed}km/h`;
-                        }
-                    })
-                    .catch(error => {
-                        document.getElementById('weather').innerText = "Failed to fetch weather data.";
-                    });
-            });
-        } else {
-            document.getElementById('weather').innerText = "Geolocation is not supported by this browser.";
-        }
-    }
-
-    getWeather();
-</script>
+      <h5 class="fw-semibold mb-3">Recent Readings</h5>
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+          <thead class="table-success">
+            <tr>
+              <th>Time</th>
+              <th>Moisture</th>
+              <th>Conductivity</th>
+              <th>Nitrogen</th>
+              <th>Phosphorus</th>
+              <th>Potassium</th>
+              <th>pH</th>
+            </tr>
+          </thead>
+          <tbody id="soil-history">
+            <!-- Data will be filled here -->
+            <tr>
+              <td colspan="7" class="text-center">Loading data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 
   <!-- Farm Data -->
   {% if farm_data %}
@@ -112,13 +169,24 @@
                 aria-labelledby="farmDropdown{{ data.farm.farm_id }}"
               >
                 <li>
-                  <a class="dropdown-item" href="/water_budget/{{data.farm.farm_id}}"
+                  <a
+                    class="dropdown-item"
+                    href="/water_budget/{{data.farm.farm_id}}"
                     ><i class="fas fa-tint me-2"></i> Water Budget</a
                   >
                 </li>
                 <li>
-                  <a class="dropdown-item" href="/simple_financial_analysis/{{data.farm.farm_id}}"
+                  <a
+                    class="dropdown-item"
+                    href="/simple_financial_analysis/{{data.farm.farm_id}}"
                     ><i class="fas fa-rupee-sign me-2"></i> Financial Budget</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="/soil_monitor/{{data.farm.farm_id}}"
+                    ><i class="fas fa-seedling me-2"></i> Soil Monitor</a
                   >
                 </li>
               </ul>
@@ -508,6 +576,15 @@
   .is-invalid:focus {
     box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.25);
   }
+
+  /* Soil monitoring cards */
+  .soil-card {
+    transition: all 0.3s ease;
+  }
+  .soil-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+  }
 </style>
 
 <script>
@@ -616,6 +693,109 @@
     document
       .getElementById("addFarmModal")
       .addEventListener("show.bs.modal", setLocation);
+
+    // Weather API integration
+    function getWeather() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition((position) => {
+          let lat = position.coords.latitude;
+          let lon = position.coords.longitude;
+
+          fetch(`/weather?lat=${lat}&lon=${lon}`)
+            .then((response) => response.json())
+            .then((data) => {
+              if (data.error) {
+                console.error(`Error: ${data.error}`);
+              } else {
+                console.log(data);
+                document.getElementById(
+                  "temperature"
+                ).innerText = `${data.temperature} °C`;
+                document.getElementById(
+                  "humidity"
+                ).innerText = `${data.humidity}%`;
+                document.getElementById(
+                  "wind_speed"
+                ).innerText = `${data.wind_speed}km/h`;
+              }
+            })
+            .catch((error) => {
+              document.getElementById("weather").innerText =
+                "Failed to fetch weather data.";
+            });
+        });
+      } else {
+        document.getElementById("weather").innerText =
+          "Geolocation is not supported by this browser.";
+      }
+    }
+
+    getWeather();
+
+    // Soil Monitoring API integration
+    function updateSoilData() {
+      fetch("/soil-data")
+        .then((response) => response.json())
+        .then((data) => {
+          if (data.latest) {
+            // Update current readings
+            document.getElementById("moisture").textContent =
+              data.latest.moisture.toFixed(1);
+            document.getElementById("conductivity").textContent =
+              data.latest.conductivity.toFixed(1);
+            document.getElementById("nitrogen").textContent =
+              data.latest.nitrogen.toFixed(1);
+            document.getElementById("phosphorus").textContent =
+              data.latest.phosphorus.toFixed(1);
+            document.getElementById("potassium").textContent =
+              data.latest.potassium.toFixed(1);
+            document.getElementById("ph_level").textContent =
+              data.latest.ph_level.toFixed(1);
+
+            // Update history table
+            const historyTable = document.getElementById("soil-history");
+            historyTable.innerHTML = "";
+
+            if (data.history && data.history.length > 0) {
+              data.history.forEach((reading) => {
+                const row = document.createElement("tr");
+                const time = reading.timestamp.split(" ")[1]; // Just show time part
+
+                row.innerHTML = `
+                  <td>${time}</td>
+                  <td>${reading.moisture.toFixed(1)}</td>
+                  <td>${reading.conductivity.toFixed(1)}</td>
+                  <td>${reading.nitrogen.toFixed(1)}</td>
+                  <td>${reading.phosphorus.toFixed(1)}</td>
+                  <td>${reading.potassium.toFixed(1)}</td>
+                  <td>${reading.ph_level.toFixed(1)}</td>
+                `;
+                historyTable.appendChild(row);
+              });
+            } else {
+              historyTable.innerHTML = `
+                <tr>
+                  <td colspan="7" class="text-center">No historical data available</td>
+                </tr>
+              `;
+            }
+          }
+        })
+        .catch((error) => {
+          console.error("Error fetching soil data:", error);
+          document.getElementById("soil-history").innerHTML = `
+            <tr>
+              <td colspan="7" class="text-center text-danger">Error loading soil data</td>
+            </tr>
+          `;
+        });
+    }
+
+    // Update soil data every 5 seconds
+    setInterval(updateSoilData, 5000);
+
+    // Initial update
+    updateSoilData();
   });
 </script>
 {% endblock %}
