@@ -8,6 +8,12 @@ from database import get_db_connection, init_db, get_farm_data, save_rap_analysi
 from models.rap_filter import RAPFilterModel
 from models.impact_predictor import ImpactPredictor
 import json
+import threading
+import serial
+import time
+from datetime import datetime
+
+# current_time = datetime.now()
 
 from financial_analysis import SimplifiedFinancialAnalyzer
 
@@ -787,6 +793,88 @@ def simple_financial_analysis(farm_id):
         return redirect(url_for('dashboard'))
 
 
+# Arduino configuration
+SERIAL_PORT = 'COM4'  # Your Arduino port
+BAUD_RATE = 115200
+
+# Initialize database
+def init_db2():
+    conn = sqlite3.connect('soil_data.db')
+    conn.execute('''
+    CREATE TABLE IF NOT EXISTS readings (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        timestamp TEXT,
+        moisture REAL,
+        conductivity REAL,
+        nitrogen REAL,
+        phosphorus REAL,
+        potassium REAL
+    )
+    ''')
+    conn.commit()
+    conn.close()
+
+# Read data from Arduino
+def read_arduino_data():
+    try:
+        ser = serial.Serial(SERIAL_PORT, BAUD_RATE, timeout=1)
+        print(f"Connected to Arduino on {SERIAL_PORT}")
+        time.sleep(2)  # Allow connection to establish
+
+        while True:
+            if ser.in_waiting:
+                line = ser.readline().decode('utf-8').strip()
+                values = line.split(',')
+
+                if len(values) == 5:
+                    try:
+                        moisture, conductivity, n, p, k = map(float, values)
+
+                        # Save to database
+                        conn = sqlite3.connect('soil_data.db')
+                        conn.execute(
+                            "INSERT INTO readings (timestamp, moisture, conductivity, nitrogen, phosphorus, potassium) VALUES (?, ?, ?, ?, ?, ?)",
+                            (datetime.now().strftime('%Y-%m-%d %H:%M:%S'), moisture, conductivity, n, p, k)
+                        )
+                        conn.commit()
+                        conn.close()
+                        # print(f"Saved: M={moisture}, C={conductivity}, N={n}, P={p}, K={k}")
+                    except Exception as e:
+                        print(e)
+            time.sleep(0.5)
+    except Exception as e:
+        print(f"Error: {e}")
+
+@app.route('/data')
+def get_data():
+    try:
+        conn = sqlite3.connect('soil_data.db')
+        conn.row_factory = sqlite3.Row
+
+        # Get latest reading
+        latest = conn.execute("SELECT * FROM readings ORDER BY id DESC LIMIT 1").fetchone()
+
+        # Get recent history
+        history = conn.execute("SELECT * FROM readings ORDER BY id DESC LIMIT 10").fetchall()
+
+        conn.close()
+
+        if latest:
+            return jsonify({
+                'latest': dict(latest),
+                'history': [dict(row) for row in history]
+            })
+        
+        return jsonify({'latest': None, 'history': []})
+    except Exception as e:
+        print(f"Error: {e}")
+        return jsonify({'error': str(e)})
+
 if __name__ == '__main__':
     init_db()
+    init_db2()
+
+    # Start Arduino reading in background
+    arduino_thread = threading.Thread(target=read_arduino_data, daemon=True)
+    arduino_thread.start()
     app.run(debug=True)

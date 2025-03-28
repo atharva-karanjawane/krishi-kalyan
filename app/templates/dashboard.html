@@ -704,9 +704,10 @@
 
     // Soil Monitoring API integration
     function updateSoilData() {
-      fetch("/soil-data")
+      fetch("/data")
         .then((response) => response.json())
         .then((data) => {
+        console.log(data  );
           if (data.latest) {
             // Update current readings
             document.getElementById("moisture").textContent =
