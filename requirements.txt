@@ -1,0 +1,11 @@
+Flask
+flask-login
+requests
+werkzeug
+sqlite3
+numpy
+pandas
+scikit-learn
+joblib
+plotly
+pytz
