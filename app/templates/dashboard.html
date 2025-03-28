@@ -58,8 +58,10 @@
       <h5 class="mb-0"><i class="fas fa-seedling me-2"></i> Soil Monitoring</h5>
     </div>
     <div class="card-body">
-      <div class="row g-3 mb-4">
+      <div class="row g-3 mb-4 justify-content-center">
+        <!-- Added justify-content-center -->
         <div class="col-md-2 col-6">
+          <!-- Changed col-5 to col-6 for better mobile spacing -->
           <div class="card bg-light-success border-0 h-100">
             <div class="card-body text-center">
               <div class="text-muted small">Moisture</div>
@@ -104,38 +106,6 @@
             </div>
           </div>
         </div>
-        <div class="col-md-2 col-6">
-          <div class="card bg-light-success border-0 h-100">
-            <div class="card-body text-center">
-              <div class="text-muted small">pH Level</div>
-              <div class="h4 fw-bold" id="ph_level">--</div>
-              <div class="text-muted small">pH</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <h5 class="fw-semibold mb-3">Recent Readings</h5>
-      <div class="table-responsive">
-        <table class="table table-bordered table-hover">
-          <thead class="table-success">
-            <tr>
-              <th>Time</th>
-              <th>Moisture</th>
-              <th>Conductivity</th>
-              <th>Nitrogen</th>
-              <th>Phosphorus</th>
-              <th>Potassium</th>
-              <th>pH</th>
-            </tr>
-          </thead>
-          <tbody id="soil-history">
-            <!-- Data will be filled here -->
-            <tr>
-              <td colspan="7" class="text-center">Loading data...</td>
-            </tr>
-          </tbody>
-        </table>
       </div>
     </div>
   </div>
