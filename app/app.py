@@ -4,7 +4,7 @@ from flask_login import LoginManager, UserMixin, login_user, login_required, log
 import requests
 from werkzeug.security import generate_password_hash, check_password_hash
 import sqlite3
-from database import get_db_connection, init_db, get_farm_data, save_rap_analysis, DB_FILE
+from database import get_db_connection, get_db_connection2, init_db, get_farm_data, save_rap_analysis, DB_FILE
 from models.rap_filter import RAPFilterModel
 from models.impact_predictor import ImpactPredictor
 import json
@@ -871,10 +871,102 @@ def get_data():
         return jsonify({'error': str(e)})
 
 
-@app.route('/generate_report/<int:farm_id>', methods=['GET', 'POST'])
-def generate_report(farm_id):
-    pass
+import io
+from flask import Flask, send_file, jsonify
+from flask_login import login_required
+from datetime import datetime
+from reportlab.lib.pagesizes import letter
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Table, TableStyle, Spacer
+from reportlab.lib import colors
+from reportlab.lib.styles import getSampleStyleSheet
 
+@app.route('/generate_report/<int:farm_id>', methods=['GET'])
+@login_required
+def generate_report(farm_id):
+    try:
+        with get_db_connection() as conn:
+            cursor = conn.cursor()
+
+            # Fetch farm details
+            cursor.execute("SELECT farm_name, total_area, soil_type, last_harvest_crop FROM farm_details WHERE farm_id = ?", (farm_id,))
+            farm = cursor.fetchone()
+            if not farm:
+                return jsonify({"error": "Farm not found"}), 404
+
+            farm_data = {
+                "Farm Name": farm[0],
+                "Farm Area": f"{farm[1]} acres",
+                "Soil Type": farm[2],
+                "Last Harvest Crop": farm[3]
+            }
+
+        with get_db_connection2() as conn:
+            cursor = conn.cursor()
+
+            # Fetch sensor data
+            cursor.execute("SELECT nitrogen, phosphorus, potassium, moisture, conductivity FROM readings ORDER BY timestamp DESC LIMIT 1")
+            sensor = cursor.fetchone()
+
+            soil_data = [
+                ['Parameter', 'Value'],
+                ['Nitrogen', f'{sensor[0]} ppm' if sensor else 'N/A'],
+                ['Phosphorus', f'{sensor[1]} ppm' if sensor else 'N/A'],
+                ['Potassium', f'{sensor[2]} ppm' if sensor else 'N/A'],
+                ['Humidity', f'{sensor[3]}%' if sensor else 'N/A'],
+                ['Soil Conductivity', f'{sensor[4]} dS/m' if sensor else 'N/A']
+            ]
+
+            # Fetch economic impact (Disabled in your code)
+            economic = None
+
+            financial_data = [
+                ['Category', 'Amount (₹)'],
+                ['Initial Cost', f'{economic[0]:,.2f}' if economic else 'N/A'],
+                ['Expected Yield Increase', f'{economic[1]:,.2f}%' if economic else 'N/A'],
+                ['Projected Profit', f'{economic[2]:,.2f}' if economic else 'N/A']
+            ]
+
+        # Create an in-memory buffer
+        pdf_buffer = io.BytesIO()
+        doc = SimpleDocTemplate(pdf_buffer, pagesize=letter)
+        styles = getSampleStyleSheet()
+        elements = []
+
+        # Title & Date
+        elements.append(Paragraph("Farm Analysis Report", styles['Title']))
+        elements.append(Paragraph(f"Report Date: {datetime.now().strftime('%B %d, %Y')}", styles["Normal"]))
+        elements.append(Spacer(1, 20))
+
+        # Farm Information
+        farm_table = Table([[k, v] for k, v in farm_data.items()], colWidths=[200, 300])
+        farm_table.setStyle(TableStyle([('GRID', (0, 0), (-1, -1), 1, colors.black)]))
+        elements.append(Paragraph("Farm Information", styles['Heading2']))
+        elements.append(farm_table)
+        elements.append(Spacer(1, 20))
+
+        # Soil Analysis
+        soil_table = Table(soil_data, colWidths=[200, 200])
+        soil_table.setStyle(TableStyle([('GRID', (0, 0), (-1, -1), 1, colors.black)]))
+        elements.append(Paragraph("Soil Analysis Results", styles['Heading2']))
+        elements.append(soil_table)
+        elements.append(Spacer(1, 20))
+
+        # Financial Summary
+        financial_table = Table(financial_data, colWidths=[200, 200])
+        financial_table.setStyle(TableStyle([('GRID', (0, 0), (-1, -1), 1, colors.black)]))
+        elements.append(Paragraph("Financial Summary", styles['Heading2']))
+        elements.append(financial_table)
+        elements.append(Spacer(1, 20))
+
+        # Build PDF
+        doc.build(elements)
+        pdf_buffer.seek(0)
+
+        # Send PDF as a downloadable file
+        return send_file(pdf_buffer, mimetype='application/pdf', as_attachment=True, download_name=f"Farm_Analysis_Report_{farm_id}.pdf")
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
 if __name__ == '__main__':
     init_db()

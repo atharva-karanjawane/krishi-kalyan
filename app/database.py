@@ -29,6 +29,23 @@ def get_db_connection():
             conn.commit()
             conn.close()
 
+@contextmanager
+def get_db_connection2():
+    conn = None
+    try:
+        DB_PATH = os.path.join(PROJECT_ROOT, 'app')
+        DB_FILE = os.path.join(DB_PATH, 'soil_data.db')
+
+        if not os.path.exists(DB_PATH):
+            os.makedirs(DB_PATH)
+        conn = sqlite3.connect(DB_FILE)
+        conn.row_factory = sqlite3.Row
+        yield conn
+    finally:
+        if conn:
+            conn.commit()
+            conn.close()
+
 def init_db():
     with get_db_connection() as conn:
         cursor = conn.cursor()
