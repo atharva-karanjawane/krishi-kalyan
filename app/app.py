@@ -150,41 +150,30 @@ def dashboard():
 
 @app.route('/weather', methods=['GET'])
 def get_weather():
-    """Fetch weather data from OpenWeatherMap API based on coordinates."""
     lat = request.args.get('lat')
     lon = request.args.get('lon')
-    session['lat'] = lat
-    session['lon'] = lon
-    if not lat or not lon:
-        return jsonify({"error": "Missing latitude or longitude"}), 400
 
-    weather_api_url = f"https://api.openweathermap.org/data/2.5/weather?lat={lat}&lon={lon}&appid={'7ee802738c183066bcd45694bab60c5b'}&units=metric"
+    if not lat or not lon:
+        return jsonify({"error": "Latitude and longitude are required"}), 400
 
     try:
+        weather_api_url = f"https://api.openweathermap.org/data/2.5/weather?lat={lat}&lon={lon}&appid=7ee802738c183066bcd45694bab60c5b&units=metric"
         response = requests.get(weather_api_url)
-        response.raise_for_status()  # Raise an error for HTTP issues
         data = response.json()
 
-        # Extract relevant weather data
+        if response.status_code != 200:
+            return jsonify({"error": data.get("message", "Failed to fetch weather data")}), response.status_code
+
         weather_info = {
             "temperature": data["main"]["temp"],
-            "feels_like": data["main"]["feels_like"],
             "humidity": data["main"]["humidity"],
             "wind_speed": data["wind"]["speed"],
-            "condition": data["weather"][0]["main"],
-            "description": data["weather"][0]["description"],
-            "icon": data["weather"][0]["icon"]
+            "location": data["name"]
         }
-
-        session['temperature'] = data["main"]["temp"]
-        session['humidity'] = data["main"]["humidity"]
-
-        print(session['temperature'])
-        print(session['humidity'])
 
         return jsonify(weather_info)
 
-    except requests.exceptions.RequestException as e:
+    except Exception as e:
         return jsonify({"error": str(e)}), 500
     
 @app.route('/get_policy')

@@ -16,7 +16,7 @@
 
   <!-- Weather Report Card -->
   <div class="card mb-4">
-    <div class="card-header bg-primary text-white">
+    <div class="card-header text-white">
       <h5 class="mb-0"><i class="fas fa-cloud-sun me-2"></i> Weather Report</h5>
     </div>
     <div class="card-body">
@@ -26,7 +26,7 @@
             <i class="fas fa-temperature-high fa-2x text-primary me-3"></i>
             <div>
               <small class="text-muted">Temperature</small>
-              <h4 class="mb-0">28°C</h4>
+              <h4 id = "temperature" class="mb-0">28°C</h4>
             </div>
           </div>
         </div>
@@ -35,7 +35,7 @@
             <i class="fas fa-tint fa-2x text-info me-3"></i>
             <div>
               <small class="text-muted">Humidity</small>
-              <h4 class="mb-0">65%</h4>
+              <h4 id = "humidity" class="mb-0">65%</h4>
             </div>
           </div>
         </div>
@@ -44,13 +44,44 @@
             <i class="fas fa-wind fa-2x text-secondary me-3"></i>
             <div>
               <small class="text-muted">Wind Speed</small>
-              <h4 class="mb-0">12 km/h</h4>
+              <h4 id = "wind_speed" class="mb-0">12 km/h</h4>
             </div>
           </div>
         </div>
       </div>
     </div>
   </div>
+
+  <script>
+    function getWeather() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(position => {
+                let lat = position.coords.latitude;
+                let lon = position.coords.longitude;
+
+                fetch(`/weather?lat=${lat}&lon=${lon}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.error) {
+                            console.error(`Error: ${data.error}`);
+                        } else {
+                            console.log(data);
+                            document.getElementById('temperature').innerText = `${data.temperature} °C`;
+                            document.getElementById('humidity').innerText = `${data.humidity}%`;
+                            document.getElementById('wind_speed').innerText = `${data.wind_speed}km/h`;
+                        }
+                    })
+                    .catch(error => {
+                        document.getElementById('weather').innerText = "Failed to fetch weather data.";
+                    });
+            });
+        } else {
+            document.getElementById('weather').innerText = "Geolocation is not supported by this browser.";
+        }
+    }
+
+    getWeather();
+</script>
 
   <!-- Farm Data -->
   {% if farm_data %}
@@ -81,12 +112,12 @@
                 aria-labelledby="farmDropdown{{ data.farm.farm_id }}"
               >
                 <li>
-                  <a class="dropdown-item" href="#"
+                  <a class="dropdown-item" href="/water_budget/{{data.farm.farm_id}}"
                     ><i class="fas fa-tint me-2"></i> Water Budget</a
                   >
                 </li>
                 <li>
-                  <a class="dropdown-item" href="#"
+                  <a class="dropdown-item" href="/simple_financial_analysis/{{data.farm.farm_id}}"
                     ><i class="fas fa-rupee-sign me-2"></i> Financial Budget</a
                   >
                 </li>
